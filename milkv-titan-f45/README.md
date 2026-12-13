@@ -32,10 +32,48 @@ milkv-titan-f45/
   shim/make-pkgconfig-shim.sh      generates the PKG_CONFIG_PATH shim (Bug 3)
   shim/install-ld-mitts.sh         ld.mitts symlink so clang can use mitts-link
   patches/euclid-0.22.14-serde-feature.diff   only if Bug 1 applies to your target
-  build/build-rucd-mitts.sh        one-command build of rucd-editor with mitts + wild
+  build/_rucd-env.sh               shared env sourced by every build-verbose-rucd-* script
+  build/build-verbose-rucd-mitts-clang-wild-debug.sh
+  build/build-verbose-rucd-mitts-clang-wild-debug-mcp.sh
+  build/build-verbose-rucd-mitts-clang-wild-release.sh
+  build/build-verbose-rucd-mitts-clang-mitts-link-debug.sh
+  build/build-verbose-rucd-mitts-clang-mitts-link-debug-mcp.sh
+  build/build-verbose-rucd-mitts-clang-mitts-link-release.sh
+  build/build-verbose-rucd-mitts-gcc-bfd-evidence.sh   ARCHIVED, refuses to run
   build/build-slint-mitts.sh       slint-compiler / slint-lsp, all workarounds stacked
   repro/bug3-directive-matrix.sh   rerunnable isolated proof for Bug 3
 ```
+
+## Script naming convention
+
+```
+build-verbose-rucd-<scheduler>-<compiler>-<linker>-<mode>.sh
+```
+
+Every element is in the name, so `ls` alone answers *which script uses what* without opening
+a file or trusting an environment default:
+
+| field | values | meaning |
+|---|---|---|
+| `verbose` | always present | runs `mitts ... build -v`. In the name on purpose: the verbose log is the only evidence of which linker really ran |
+| `mitts` | always present | scheduler; no cargo variant is shipped |
+| `clang` | only value | C/C++ compiler **and** link driver rustc invokes. No gcc-named recipe exists, by policy |
+| linker | `wild` / `mitts-link` | `wild` = `clang -fuse-ld=wild`, validated default, keeps symbols. `mitts-link` = `clang -fuse-ld=mitts`, also gcc-free but loses `.symtab`/`.debug_*`/build-id |
+| `mode` | `debug` / `debug-mcp` / `release` | `debug` = opt-level 1, codegen-units 32, lto off. `debug-mcp` = same plus `--features slint/mcp` and `SLINT_BACKEND=headless-skia`. `release` = stock profile, no overrides |
+
+Three guardrails keep the name honest:
+
+1. `_rucd-env.sh` requires `LINKER`, `CC`, `CXX` and `RUSTFLAGS_BASE` from the caller and has
+   no fallback defaults, and each script assigns them *after* reading the environment, so an
+   inherited `LINKER=bfd CC=gcc` cannot hijack a clang-wild script. Verified by test.
+2. After the build the script greps the verbose log for the linker line and counts
+   `gcc`/`cc1plus`/`collect2`/`ld.bfd` occurrences, reporting `gcc leakage` and flagging a
+   policy violation on any non-zero count.
+3. It prints the `opt-level` values actually passed to rustc, so a `release` label cannot
+   quietly hide an `opt-level=1` build.
+
+Target directories carry the same triple (`target-mitts-clang-wild-debug/`, …) so two
+linkers can never overwrite each other's artifact silently.
 
 No recipe in this kit uses gcc or the GNU linker. See *Toolchain policy* below.
 
@@ -45,27 +83,37 @@ No recipe in this kit uses gcc or the GNU linker. See *Toolchain policy* below.
 cd rs-dma-workspace
 git submodule update --init --recursive               # first time only
 bash milkv-titan-f45/shim/make-pkgconfig-shim.sh     # once per machine
-bash milkv-titan-f45/build/build-rucd-mitts.sh       # builds rucd-editor
+bash milkv-titan-f45/build/build-verbose-rucd-mitts-clang-wild-debug.sh
 ```
 
-The build script is self-contained: it generates the shim if missing, exports the
-environment, builds into `target-mitts/` so an existing `target/` is never disturbed,
-and prints the resolved command before running it. It wraps the build in `time` and
-appends a `TIMING` line to a durable log under
+Each script is self-contained: it generates the shim if missing, exports the environment,
+builds into its own triple-named `target-mitts-<compiler>-<linker>-<mode>/` so an existing
+`target/` is never disturbed, prints the resolved command before running it, wraps the build
+in `time`, and appends a `TIMING` line to a durable log under
 `~/.local/share/milkv-titan-f45/logs/`.
 
-Modes (all via env vars, so a run is reproducible from a clone):
+Select the toolchain by choosing the **file**, not by setting `LINKER`: each script assigns
+`LINKER`, `CC` and `RUSTFLAGS_BASE` after the environment is read, so an outside `LINKER=`
+cannot make a clang-wild script run something else. Remaining tunables are env vars, so a
+run is still reproducible from a clone:
 
 ```bash
-DRY_RUN=1 bash milkv-titan-f45/build/build-rucd-mitts.sh      # print command, build nothing
-LINKER=mitts-link bash milkv-titan-f45/build/build-rucd-mitts.sh # clang + mitts-link
-CACHE=off  bash milkv-titan-f45/build/build-rucd-mitts.sh     # cold: --no-cache
-JOBS=4 bash milkv-titan-f45/build/build-rucd-mitts.sh         # fewer parallel units
+DRY_RUN=1 bash milkv-titan-f45/build/build-verbose-rucd-mitts-clang-wild-debug.sh
+CACHE=off bash milkv-titan-f45/build/build-verbose-rucd-mitts-clang-wild-debug.sh
+JOBS=4    bash milkv-titan-f45/build/build-verbose-rucd-mitts-clang-wild-debug.sh
+SLINT_BACKEND= bash milkv-titan-f45/build/build-verbose-rucd-mitts-clang-wild-debug-mcp.sh
 ```
 
-`LINKER=wild` is the default and the validated configuration. `LINKER=mitts` (the
-`mitts build --linker=mitts` flag) is **refused unless `ALLOW_GCC=1`** because it goes
-through gcc; see *Toolchain policy*.
+The mitts-link scripts need the linker name discoverable first:
+
+```bash
+bash milkv-titan-f45/shim/install-ld-mitts.sh   # ld.mitts -> mitts-link, self-probed
+bash milkv-titan-f45/build/build-verbose-rucd-mitts-clang-mitts-link-debug-mcp.sh
+```
+
+`build-verbose-rucd-mitts-gcc-bfd-evidence.sh` is an archived record of the off-policy
+experiment and **refuses to run** (exit 64). Its header carries the evidence and the exact
+command that produced it; see *Toolchain policy*.
 
 `PACKAGE` only selects packages that exist in this workspace. Building slint itself is a
 different tree and needs the extra flags from Bug 1 and Bug 2, so use
@@ -88,10 +136,11 @@ gcc-family execve: 0        ld.wild execve: 26
 and on the full rucd-editor build log: `/usr/bin/gcc` 0 hits, `collect2` 0, `ld.bfd` 0,
 with 26 `ld.wild` invocations. C and C++ dependencies are compiled by clang too (25 clang
 invocations from build scripts), because the `cc` crate otherwise auto-detects and picks
-gcc. `build/build-rucd-mitts.sh` therefore exports `CC=clang` and `CXX=clang++` so that
-fallback cannot happen, and reports a `gcc leakage` count after every run. Note there is no
-`LD=wild` export: the `cc` crate honours `CC`, `CXX`, `AR`, `RANLIB` and `CROSS_COMPILE`
-but not `LD`, so the link backend is selected only through `RUSTFLAGS`.
+gcc. The scripts therefore set `CC=clang` and `CXX=clang++` (required by `_rucd-env.sh`, no
+silent default) and report a `gcc leakage` count after every run, failing the run if the
+number is not zero. Note there is no `LD=wild` export: the `cc` crate honours `CC`, `CXX`,
+`AR`, `RANLIB` and `CROSS_COMPILE` but not `LD`, so the link backend is selected only
+through `RUSTFLAGS`.
 
 One clarification, because the names are easy to conflate:
 
@@ -124,8 +173,12 @@ mitts build -v --release -j 8 -p rs-dma-uml-collab-diagram
 
 ```bash
 bash milkv-titan-f45/shim/install-ld-mitts.sh             # makes ld.mitts -> mitts-link
-LINKER=mitts-link bash milkv-titan-f45/build/build-rucd-mitts.sh
+bash milkv-titan-f45/build/build-verbose-rucd-mitts-clang-mitts-link-debug.sh
 ```
+
+One script per linker per mode: `debug`, `debug-mcp` and `release` for wild, and the same
+three for mitts-link. The linker is in the file name, and an inherited `LINKER=` cannot
+override it.
 
 `shim/install-ld-mitts.sh` self-verifies with `strace` and reports
 `gcc-family execve: 0` plus `ld.mitts execve: 1`. Requirements learned from hard errors
@@ -139,9 +192,10 @@ invalid linker name in argument '-fuse-ld=mitts'   -> ld.mitts's directory must 
 
 Accept before choosing it over wild: `--build-id=none` is a mitts-link restriction, not a
 preference, so those binaries have no `.note.gnu.build-id` and `debuginfod`, symbol
-servers, and build-id keyed `perf` resolution stop working on them. Full-project
-validation of `LINKER=mitts-link` is still pending; wild is the recipe tested
-end-to-end against cargo output here.
+servers, and build-id keyed `perf` resolution stop working on them. The same linker also
+emits no `.symtab` and no `.debug_*` sections. See
+`build-verbose-rucd-mitts-gcc-bfd-evidence.sh` and *Linker comparison* below for the
+measured ELF differences.
 
 ### Baseline: plain cargo
 
@@ -335,13 +389,13 @@ that compiles 24 units and a cold run that compiles 413 are different experiment
 comparing their totals directly is meaningless. Earlier revisions of this file listed
 cold and warm figures side by side without saying so.
 
-For trustworthy timings use `build/build-rucd-mitts.sh`: it wraps the build in `time`,
-records wall, internal, unit counts and cache mode on one `TIMING` line in a persistent
-log, and for cold runs passes `--no-cache` into a separate target dir.
+For trustworthy timings use any `build-verbose-rucd-*` script: it wraps the build in `time`,
+records wall, internal, unit counts, features and linker on one `TIMING` line in a persistent
+log, and for cold runs passes `--no-cache` into its own target dir.
 
 ```bash
-bash milkv-titan-f45/build/build-rucd-mitts.sh              # warm, clang + wild
-CACHE=off bash milkv-titan-f45/build/build-rucd-mitts.sh    # cold, --no-cache
+bash milkv-titan-f45/build/build-verbose-rucd-mitts-clang-wild-debug.sh
+CACHE=off bash milkv-titan-f45/build/build-verbose-rucd-mitts-clang-wild-debug.sh
 ```
 
 | recipe | wall | mitts internal | units | errors |
