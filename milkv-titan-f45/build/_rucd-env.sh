@@ -80,7 +80,8 @@ export PKG_CONFIG_PATH="$SHIM_ROOT/pc"
 # --- Bug 1 scope note ---------------------------------------------------------------
 # The euclid/serde patch is NOT applied in any rucd script. rucd-editor's i-slint-common
 # compilation never enables the serde feature, so the missing Serialize bound is not
-# reachable. Only build-slint-mitts.sh (slint-compiler / slint-lsp) needs it.
+# reachable. Only build-verbose-slint-mitts-clang-wild-debug.sh (slint-compiler /
+# slint-lsp) needs it.
 
 # --- the linker ---------------------------------------------------------------------
 # Only two linkers are supported here, both gcc-free, and every script names its choice in

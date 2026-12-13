@@ -21,6 +21,13 @@
 # Do not build slint examples or demos; only the two targets below are wanted.
 set -euo pipefail
 
+# The patch step below mutates the worktree, so a dry run has to bail out before it,
+# not just before the build. Otherwise DRY_RUN=1 still edits Cargo.toml and rewrites
+# Cargo.lock.
+if [ "${DRY_RUN:-}" = "1" ]; then
+  echo "DRY_RUN=1: nothing will be patched and nothing will be built."
+fi
+
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="${SRC:-/home/fedora/slint-mitts-test}"
 EUCLID_PATCHED="${EUCLID_PATCHED:-$HOME/euclid-0.22.14-patched}"
@@ -33,7 +40,7 @@ DRY_RUN="${DRY_RUN:-}"
 create with:  git -C ~/slint worktree add $SRC v1.19.1"; exit 1; }
 
 # --- Bug 1 + Bug 4 -------------------------------------------------------------
-if [ ! -d "$EUCLID_PATCHED" ]; then
+if [ "${DRY_RUN:-}" != "1" ] && [ ! -d "$EUCLID_PATCHED" ]; then
   echo "== applying euclid patch to a copy of the registry source =="
   REG="$(ls -d "$HOME"/.cargo/registry/src/*/euclid-0.22.14 | head -1)"
   [ -d "$REG" ] || { echo "euclid 0.22.14 not in cargo registry cache; run once with cargo first"; exit 1; }
@@ -41,7 +48,7 @@ if [ ! -d "$EUCLID_PATCHED" ]; then
   patch -p1 -d "$EUCLID_PATCHED" < "$HERE/../patches/euclid-0.22.14-serde-feature.diff"
 fi
 
-if ! grep -q "euclid-0.22.14-patched" "$SRC/Cargo.toml"; then
+if [ "${DRY_RUN:-}" != "1" ] && ! grep -q "euclid-0.22.14-patched" "$SRC/Cargo.toml"; then
   [ -f "$SRC/Cargo.toml.pristine-bak" ] || cp "$SRC/Cargo.toml" "$SRC/Cargo.toml.pristine-bak"
   printf '\n[patch.crates-io]\neuclid = { path = "%s" }\n' "$EUCLID_PATCHED" >> "$SRC/Cargo.toml"
   echo "== added euclid [patch.crates-io] to $SRC/Cargo.toml =="
@@ -88,11 +95,19 @@ echo
 echo
 
 cd "$SRC"
+# The name promises -v, and the -v log is the only proof of which linker ran, so it has
+# to be persisted. Without this the evidence is lost the moment the terminal closes.
+LOG_DIR="${LOG_DIR:-$HOME/.local/share/milkv-titan-f45/logs}"
+mkdir -p "$LOG_DIR"
+LOG="$LOG_DIR/$(basename "${BASH_SOURCE[0]}" .sh)-$(date +%Y%m%d-%H%M%S).log"
+echo "  log              $LOG"
 START=$(date +%s)
 time mitts build -v --release -j "$JOBS" -p slint-compiler -p slint-lsp \
-  --exclude i-slint-backend-qt
+  --exclude i-slint-backend-qt 2>&1 | tee "$LOG"
 WALL=$(( $(date +%s) - START ))
 echo "TIMING slint wall=${WALL}s"
+echo "gcc-family invocations in log: $(grep -cE '(^|[ /])(gcc|collect2|ld\.bfd|cc1plus)( |$)' "$LOG" || true)"
+echo "linker lines:      $(grep -cE 'linker .*with' "$LOG" || true)"
 echo "binaries: $CARGO_TARGET_DIR/release/slint-compiler , slint-lsp"
 echo
 echo "To restore the pristine worktree manifest:"

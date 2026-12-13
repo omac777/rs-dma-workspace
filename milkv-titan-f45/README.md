@@ -40,7 +40,7 @@ milkv-titan-f45/
   build/build-verbose-rucd-mitts-clang-mitts-link-debug-mcp.sh
   build/build-verbose-rucd-mitts-clang-mitts-link-release.sh
   build/build-verbose-rucd-mitts-gcc-bfd-evidence.sh   ARCHIVED, refuses to run
-  build/build-slint-mitts.sh       slint-compiler / slint-lsp, all workarounds stacked
+  build/build-verbose-slint-mitts-clang-wild-debug.sh   slint-compiler / slint-lsp, all workarounds
   repro/bug3-directive-matrix.sh   rerunnable isolated proof for Bug 3
 ```
 
@@ -136,10 +136,14 @@ bash milkv-titan-f45/build/build-verbose-rucd-mitts-clang-mitts-link-debug-mcp.s
 experiment and **refuses to run** (exit 64). Its header carries the evidence and the exact
 command that produced it; see *Toolchain policy*.
 
+The field after `build-verbose-` is the *subject* of the build, not always rucd. The one
+`slint` script is separate because building slint itself is a different tree with a
+different dependency problem, and its name says so: `mitts` + `clang` + `wild` + `debug`.
+
 `PACKAGE` only selects packages that exist in this workspace. Building slint itself is a
 different tree and needs the extra flags from Bug 1 and Bug 2, so use
-`build/build-slint-mitts.sh` for that; it applies all four workarounds against a git
-worktree of `~/slint` and leaves the pristine checkout alone.
+`build/build-verbose-slint-mitts-clang-wild-debug.sh` for that; it applies all four
+workarounds against a git worktree of `~/slint` and leaves the pristine checkout alone.
 
 ## Toolchain policy: no gcc, no GNU ld
 
