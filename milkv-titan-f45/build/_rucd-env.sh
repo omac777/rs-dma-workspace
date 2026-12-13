@@ -32,9 +32,11 @@
 
 # Capture which script sourced us, at top level, where BASH_SOURCE[1] is that script. This
 # must not be done inside run_mitts_build: there the array describes the function call
-# stack, not the entry point.
-SCRIPT_TAG="$(basename "${BASH_SOURCE[1]:-unknown}" .sh)"
-readonly SCRIPT_TAG
+# stack, not the entry point. Left overridable rather than readonly so report_artifact can be
+# unit-tested against a stand-in artifact; the build scripts do not set it.
+if [ -z "${SCRIPT_TAG:-}" ]; then
+  SCRIPT_TAG="$(basename "${BASH_SOURCE[1]:-unknown}" .sh)"
+fi
 
 # --- toolchain and compiler ---------------------------------------------------------
 export RUSTUP_TOOLCHAIN="${TOOLCHAIN:-nightly}"
@@ -208,6 +210,20 @@ run_mitts_build() {
   [ "$status" -eq 0 ] || { echo "build failed with exit $status (log: $log)"; return "$status"; }
 
   local bin="$CARGO_TARGET_DIR/release/rucd-editor"
+  report_artifact "$bin" "$mode" "$log" "$wall" "$status"
+}
+
+# Inspect and rename the produced binary. Split out from run_mitts_build so it can be
+# exercised against a stand-in artifact without a full build, which is the only practical
+# way to debug this block: a real build costs about fifteen minutes per attempt.
+#
+# internal, units, gcc and errs are locals of run_mitts_build, visible here through bash
+# dynamic scope. They still need :- defaults so a direct call from the test harness does
+# not trip set -u.
+# $1 = binary path, $2 = mode, $3 = log, $4 = wall seconds, $5 = build exit status
+report_artifact() {
+  local bin="$1" mode="$2" log="$3" wall="$4" status="$5"
+  [ "$status" -eq 0 ] || return 1
   # Read back the opt-level actually passed to rustc. A release-named script that somehow
   # carried -C opt-level=1 would show up here instead of being trusted from the label.
   local optlvl
@@ -219,10 +235,13 @@ run_mitts_build() {
   ls -la "$bin"
 
   # Name the binary after the recipe that produced it, so provenance travels with the
-  # artifact instead of living only in the target dir name. Hardlink, not copy: same bytes,
-  # zero extra disk. ln -f replaces an existing link, so no rm is needed and there is no
-  # delete-then-fail window. Re-running the same recipe refreshes it.
-  local named="$CARGO_TARGET_DIR/release/rucd-editor.$SCRIPT_TAG"
+  # artifact instead of living only in the target dir name. Derived from the bin path rather
+  # than CARGO_TARGET_DIR so the function works wherever the artifact actually is. Hardlink,
+  # not copy: same bytes, zero extra disk. ln -f replaces an existing link, so no rm is
+  # needed and there is no delete-then-fail window. Re-running a recipe refreshes it.
+  local bindir
+  bindir="$(dirname "$bin")"
+  local named="$bindir/rucd-editor.$SCRIPT_TAG"
   if ln -f "$bin" "$named" 2>/dev/null; then
     echo "  named for recipe  : $(basename "$named")  (hardlink, same inode)"
   else
@@ -230,25 +249,26 @@ run_mitts_build() {
   fi
   # Sidecar with the full command, so a binary found months later can still be reproduced.
   cat > "$named.provenance.txt" <<PROV
-script      : $SCRIPT_TAG.sh
-scheduler   : mitts +$RUSTUP_TOOLCHAIN
-compiler    : $CC / $CXX
-linker      : $LINKER
-mode        : $mode
-package     : $PACKAGE
+script      : ${SCRIPT_TAG:-unknown}.sh
+scheduler   : mitts +${RUSTUP_TOOLCHAIN:-unknown}
+compiler    : ${CC:-unknown} / ${CXX:-unknown}
+linker      : ${LINKER:-unknown}
+mode        : ${mode:-unknown}
+package     : ${PACKAGE:-rs-dma-uml-collab-diagram}
 features    : ${FEATURES:-none}
-RUSTFLAGS   : $RUSTFLAGS
+RUSTFLAGS   : ${RUSTFLAGS:-none}
 config      : ${MITTS_CONFIGS[*]:-none}
-target dir  : $CARGO_TARGET_DIR
+artifact dir: $bindir
+binary      : $bin
 bin size    : $(stat -c %s "$bin") bytes
-wall        : ${wall}s
+wall        : ${wall:-0}s
 mitts report: ${internal:-n/a}
 units       : ${units:-n/a}
-gcc leakage : $gcc
-errors      : $errs
+gcc leakage : ${gcc:-0}
+errors      : ${errs:-0}
 dry run     : ${DRY_RUN:-no}
-cache dir   : $MITTS_CACHE_DIR
-log         : $log
+cache dir   : ${MITTS_CACHE_DIR:-$HOME/.cache/mitts}
+log         : ${log:-/dev/null}
 host        : $(uname -a)
 date        : $(date -Is)
 PROV
@@ -267,7 +287,8 @@ PROV
     mitts-link) other_bin="$WORKSPACE/target-mitts-clang-wild-$mode/release/rucd-editor" ;;
   esac
   if [ -n "$other_bin" ] && [ -x "$other_bin" ]; then
-    local other_tag; other_tag=$(basename "$(dirname "$(dirname "$other_bin")")")
+    local other_tag
+    other_tag=$(basename "$(dirname "$(dirname "$other_bin")")")
     printf '  vs %-34s %s\n' "$other_tag:" "$(ls -l "$other_bin" | awk '{print $5" B"}')"
     printf '    sections %s | .symtab %s | .debug_* %s\n' \
       "$(readelf -S -W "$other_bin" 2>/dev/null | grep -oE '[0-9]+ section headers' | head -1)" \
