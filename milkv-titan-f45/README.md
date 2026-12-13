@@ -75,6 +75,27 @@ Three guardrails keep the name honest:
 Target directories carry the same triple (`target-mitts-clang-wild-debug/`, …) so two
 linkers can never overwrite each other's artifact silently.
 
+## Binary naming and provenance
+
+After a successful build each script hardlinks the result to a name carrying the recipe:
+
+```text
+target-mitts-clang-mitts-link-debug-mcp/release/
+  rucd-editor                                                        canonical, what mitts expects
+  rucd-editor.build-verbose-rucd-mitts-clang-mitts-link-debug-mcp     same inode, long name
+  rucd-editor.build-verbose-rucd-mitts-clang-mitts-link-debug-mcp.provenance.txt
+```
+
+`rucd-editor.<script-name-without-.sh>`. A hardlink, not a copy, so a long name costs no
+disk; `ln -f` refreshes it on re-runs. If you collect artifacts into one directory the name
+says which recipe made each one, which the bare `rucd-editor` cannot.
+
+The sidecar records what was actually used rather than what was intended: scheduler,
+compiler, linker, mode, features, resolved `RUSTFLAGS`, `--config` overrides, target dir,
+size, wall and mitts-internal time, unit counts, gcc-leakage count, error count, cache dir,
+the log path, `uname -a` and an ISO timestamp. That is enough to reproduce a binary months
+later from the artifact alone.
+
 No recipe in this kit uses gcc or the GNU linker. See *Toolchain policy* below.
 
 ## Quick start

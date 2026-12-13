@@ -30,6 +30,12 @@
 # which overrides whatever the release profile asks for, so a "release" script must not
 # inherit it or it would silently build an opt-level=1 binary and call it release.
 
+# Capture which script sourced us, at top level, where BASH_SOURCE[1] is that script. This
+# must not be done inside run_mitts_build: there the array describes the function call
+# stack, not the entry point.
+SCRIPT_TAG="$(basename "${BASH_SOURCE[1]:-unknown}" .sh)"
+readonly SCRIPT_TAG
+
 # --- toolchain and compiler ---------------------------------------------------------
 export RUSTUP_TOOLCHAIN="${TOOLCHAIN:-nightly}"
 export PATH="$HOME/.cargo/bin:$PATH"
@@ -103,7 +109,8 @@ fi
 # $1 = mode label (also the target dir and log name suffix), rest = extra mitts args
 run_mitts_build() {
   local mode="$1"; shift
-  local tag="rucd-verbose-${RUSTUP_TOOLCHAIN}-${CC}-${LINKER}-${mode}"
+  # Log name is the script name, so a log always maps back to the recipe that wrote it.
+  local tag="${SCRIPT_TAG}-${RUSTUP_TOOLCHAIN}"
 
   # Cache dir on NVMe, not tmpfs. Target dir names carry the whole triple so two
   # different linkers can never overwrite each other's artifact silently.
@@ -210,6 +217,42 @@ run_mitts_build() {
   printf '  opt-levels in log : %s\n' "${optlvl:-none (profile default)}"
   [ -x "$bin" ] || { echo "expected binary not found: $bin"; return 1; }
   ls -la "$bin"
+
+  # Name the binary after the recipe that produced it, so provenance travels with the
+  # artifact instead of living only in the target dir name. Hardlink, not copy: same bytes,
+  # zero extra disk. ln -f replaces an existing link, so no rm is needed and there is no
+  # delete-then-fail window. Re-running the same recipe refreshes it.
+  local named="$CARGO_TARGET_DIR/release/rucd-editor.$SCRIPT_TAG"
+  if ln -f "$bin" "$named" 2>/dev/null; then
+    echo "  named for recipe  : $(basename "$named")  (hardlink, same inode)"
+  else
+    cp -f "$bin" "$named" && echo "  named for recipe  : $(basename "$named")  (copy, cross-device?)"
+  fi
+  # Sidecar with the full command, so a binary found months later can still be reproduced.
+  cat > "$named.provenance.txt" <<PROV
+script      : $SCRIPT_TAG.sh
+scheduler   : mitts +$RUSTUP_TOOLCHAIN
+compiler    : $CC / $CXX
+linker      : $LINKER
+mode        : $mode
+package     : $PACKAGE
+features    : ${FEATURES:-none}
+RUSTFLAGS   : $RUSTFLAGS
+config      : ${MITTS_CONFIGS[*]:-none}
+target dir  : $CARGO_TARGET_DIR
+bin size    : $(stat -c %s "$bin") bytes
+wall        : ${wall}s
+mitts report: ${internal:-n/a}
+units       : ${units:-n/a}
+gcc leakage : $gcc
+errors      : $errs
+dry run     : ${DRY_RUN:-no}
+cache dir   : $MITTS_CACHE_DIR
+log         : $log
+host        : $(uname -a)
+date        : $(date -Is)
+PROV
+  echo "  provenance      : $(basename "$named").provenance.txt"
   printf '  sections     : %s\n' "$(readelf -S -W "$bin" 2>/dev/null | grep -oE 'There are [0-9]+ section headers' | head -1)"
   printf '  named .text  : %s\n' "$(readelf -S -W "$bin" 2>/dev/null | grep -cE '\] \.text ')"
   printf '  .symtab      : %s\n' "$(readelf -S -W "$bin" 2>/dev/null | grep -cE '\] \.symtab ')"
