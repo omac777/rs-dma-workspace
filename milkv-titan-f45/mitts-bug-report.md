@@ -339,3 +339,52 @@ from the first (151 vs 107 cache hits), so the unit counts differ. The codegen f
 `slint-compiler` builds is byte-identical to the cargo-built one, and `libfontconfig.so.1` appears
 in `DT_NEEDED` for both, confirming the empty-directory `PKG_CONFIG_PATH` shim did not break
 linkage at full slint scale.
+
+## Consequence: the `--linker=mitts` binary is much harder to debug
+
+The rucd-editor binary from `--linker=mitts` and the one from clang + wild both run correctly and
+both dynamically link `libfontconfig.so.1`, but they are structurally very different:
+
+| | clang + wild | `--linker=mitts` (gcc + bfd) |
+|---|---|---|
+| size | 37,463,664 B | 25,740,272 B |
+| section headers | 41 | 21 |
+| named `.text` / `.rodata` / `.data` / `.bss` | present | absent |
+| `.symtab` | present | absent (only `.dynsym`) |
+| `.debug_*` | 6 sections | 0 sections |
+| `.note.gnu.build-id` | present | absent |
+| `.comment` | present | absent |
+| `.text` size | 0xbf8e4a (~12.5 MB) | no such section |
+| dynamic symbols via `nm -D` | 183 | 183 |
+
+Code and data are not lost, they are merged into one `R E` `LOAD` segment without per-section
+headers, so the program runs fine and is simply unreadable to section-oriented tools. `objdump -d`
+falls back to the few executable-named sections it can find and yields ~715 lines instead of
+walking the whole image, `nm` without `-D` has no static symbol table to read, and the absence of
+`.symtab` plus `.debug_*` removes the normal starting point for a `gdb`/`perf` session. The 183
+matching dynamic symbols are why the binary still runs and still resolves `libfontconfig.so.1`.
+
+This is an argument for clang + wild as the default recipe on this board even setting the policy
+question aside: `--linker=mitts` costs debuggability, and it only reaches mitts-link at all by way
+of gcc.
+
+## Workaround: use clang as the driver and mitts-link as the backend
+
+The gcc dependency is not inherent to mitts-link, only to `--linker=mitts`. Because clang resolves
+`-fuse-ld=<name>` to a `ld.<name>` binary on `PATH`, mitts-link can be reached with no gcc in the
+tree at all:
+
+```sh
+-C linker=clang
+-C link-arg=-fuse-ld=mitts
+-C link-arg=-Wl,--hash-style=sysv
+-C link-arg=-Wl,--build-id=none
+```
+
+with a symlink `ld.mitts -> ~/.cargo/bin/mitts-link` on `PATH`. Two of those flags are forced by
+hard errors rather than preference: mitts-link only implements SysV `.hash` and rejects
+`--build-id`, so a build-id-bearing link fails. `shim/install-ld-mitts.sh` in the kit creates the
+symlink and probes it; a small probe crate links with `gcc-family execve: 0`, `ld.mitts execve: 1`.
+
+This path is proven on a probe crate, not yet on the full 516-unit rucd-editor build, so it is
+documented as available rather than recommended.

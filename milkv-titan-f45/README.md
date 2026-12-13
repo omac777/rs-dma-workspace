@@ -30,26 +30,122 @@ milkv-titan-f45/
   README.md                        this file
   mitts-bug-report.md              the four upstream bug reports, in full
   shim/make-pkgconfig-shim.sh      generates the PKG_CONFIG_PATH shim (Bug 3)
+  shim/install-ld-mitts.sh         ld.mitts symlink so clang can use mitts-link
   patches/euclid-0.22.14-serde-feature.diff   only if Bug 1 applies to your target
   build/build-rucd-mitts.sh        one-command build of rucd-editor with mitts + wild
+  build/build-slint-mitts.sh       slint-compiler / slint-lsp, all workarounds stacked
   repro/bug3-directive-matrix.sh   rerunnable isolated proof for Bug 3
 ```
+
+No recipe in this kit uses gcc or the GNU linker. See *Toolchain policy* below.
 
 ## Quick start
 
 ```bash
 cd rs-dma-workspace
-bash milkv-titan-f45/shim/make-pkgconfig-shim.sh          # once per machine
-bash milkv-titan-f45/build/build-rucd-mitts.sh            # builds rucd-editor
+git submodule update --init --recursive               # first time only
+bash milkv-titan-f45/shim/make-pkgconfig-shim.sh     # once per machine
+bash milkv-titan-f45/build/build-rucd-mitts.sh       # builds rucd-editor
 ```
 
-The build script is self-contained: it creates the shim if missing, exports the
-environment, and builds into `target-mitts/` so it never disturbs an existing
-`target/`.
+The build script is self-contained: it generates the shim if missing, exports the
+environment, builds into `target-mitts/` so an existing `target/` is never disturbed,
+and prints the resolved command before running it. It wraps the build in `time` and
+appends a `TIMING` line to a durable log under
+`~/.local/share/milkv-titan-f45/logs/`.
 
-## Baseline: plain cargo
+Modes (all via env vars, so a run is reproducible from a clone):
 
-Unchanged and known good. The shim is not required for cargo.
+```bash
+DRY_RUN=1 bash milkv-titan-f45/build/build-rucd-mitts.sh      # print command, build nothing
+LINKER=mitts-link bash milkv-titan-f45/build/build-rucd-mitts.sh # clang + mitts-link
+CACHE=off  bash milkv-titan-f45/build/build-rucd-mitts.sh     # cold: --no-cache
+JOBS=4 bash milkv-titan-f45/build/build-rucd-mitts.sh         # fewer parallel units
+```
+
+`LINKER=wild` is the default and the validated configuration. `LINKER=mitts` (the
+`mitts build --linker=mitts` flag) is **refused unless `ALLOW_GCC=1`** because it goes
+through gcc; see *Toolchain policy*.
+
+`PACKAGE` only selects packages that exist in this workspace. Building slint itself is a
+different tree and needs the extra flags from Bug 1 and Bug 2, so use
+`build/build-slint-mitts.sh` for that; it applies all four workarounds against a git
+worktree of `~/slint` and leaves the pristine checkout alone.
+
+## Toolchain policy: no gcc, no GNU ld
+
+Standing rule for this board. Every recipe here is rustc + clang, with either wild or
+mitts-link as the link backend. Nothing here invokes gcc, `cc1plus`, `collect2` or
+`ld.bfd`.
+
+Verified with `strace -f -e trace=execve` on a mitts build of the default recipe:
+
+```text
+execve targets: rustc, clang, /home/fedora/.cargo/bin/ld.wild, mitts
+gcc-family execve: 0        ld.wild execve: 26
+```
+
+and on the full rucd-editor build log: `/usr/bin/gcc` 0 hits, `collect2` 0, `ld.bfd` 0,
+with 26 `ld.wild` invocations. C and C++ dependencies are compiled by clang too (25 clang
+invocations from build scripts), because the `cc` crate otherwise auto-detects and picks
+gcc. `build/build-rucd-mitts.sh` therefore exports `CC=clang` and `CXX=clang++` so that
+fallback cannot happen, and reports a `gcc leakage` count after every run. Note there is no
+`LD=wild` export: the `cc` crate honours `CC`, `CXX`, `AR`, `RANLIB` and `CROSS_COMPILE`
+but not `LD`, so the link backend is selected only through `RUSTFLAGS`.
+
+One clarification, because the names are easy to conflate:
+
+| phrase | what it means | gcc? |
+|---|---|---|
+| **mitts** as build scheduler | `mitts build`, replaces cargo | no |
+| **wild** as linker | `-C linker=clang -C link-arg=-fuse-ld=wild` | no |
+| **mitts-link** as linker | `-C linker=clang -C link-arg=-fuse-ld=mitts` | no |
+| **`mitts build --linker=mitts`** | hands link selection to mitts | **yes** |
+
+The last row is the trap. It does not mean "use mitts-link", it means "let mitts choose
+the linker", and on riscv64 that choice is gcc + `ld.bfd`. That is why the scripts refuse
+it without `ALLOW_GCC=1`, and why the gcc-free route to the mitts linker is
+`-fuse-ld=mitts` through clang.
+
+### clang + wild (validated end to end)
+
+This is what produced the working `rucd-editor` throughout this kit, and what was
+compared byte-for-byte against the cargo build:
+
+```bash
+export RUSTUP_TOOLCHAIN=nightly
+export CC=clang CXX=clang++
+export PKG_CONFIG_PATH=$HOME/.local/share/milkv-titan-f45/shim/pc
+export RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild"
+mitts build -v --release -j 8 -p rs-dma-uml-collab-diagram
+```
+
+### clang + mitts-link (also gcc-free)
+
+```bash
+bash milkv-titan-f45/shim/install-ld-mitts.sh             # makes ld.mitts -> mitts-link
+LINKER=mitts-link bash milkv-titan-f45/build/build-rucd-mitts.sh
+```
+
+`shim/install-ld-mitts.sh` self-verifies with `strace` and reports
+`gcc-family execve: 0` plus `ld.mitts execve: 1`. Requirements learned from hard errors
+rather than warnings, all three mandatory:
+
+```text
+mitts-link: only --hash-style=sysv is supported    -> -C link-arg=-Wl,--hash-style=sysv
+mitts-link: only --build-id=none is supported      -> -C link-arg=-Wl,--build-id=none
+invalid linker name in argument '-fuse-ld=mitts'   -> ld.mitts's directory must be on PATH
+```
+
+Accept before choosing it over wild: `--build-id=none` is a mitts-link restriction, not a
+preference, so those binaries have no `.note.gnu.build-id` and `debuginfod`, symbol
+servers, and build-id keyed `perf` resolution stop working on them. Full-project
+validation of `LINKER=mitts-link` is still pending; wild is the recipe tested
+end-to-end against cargo output here.
+
+### Baseline: plain cargo
+
+Unchanged and known good; the shim is not required for cargo. Same gcc-free flags.
 
 ```bash
 export RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild"
@@ -177,41 +273,94 @@ state. Fix by refreshing the lock:
 cargo update -p euclid
 ```
 
-### `--linker=mitts` conflicts with the clang + wild recipe
+### Off-policy experiment record: `mitts build --linker=mitts`
 
-`mitts --linker=mitts` and `-C linker=clang` cannot be combined:
+Kept so the gcc route is not rediscovered later. Refused by the scripts unless
+`ALLOW_GCC=1`; see *Toolchain policy*. It cannot be combined with clang, and when it runs
+the link goes through the C compiler driver:
 
 ```text
 x --linker=mitts conflicts with the rustc linker option `linker=clang`
-```
 
-Dropping the clang/wild flags lets the build succeed, but the report line shows it
-then silently uses the system gcc driver and **bfd**, not wild and not mitts' own
-linker:
+rustc -> /home/fedora/.cargo/bin/mitts   (rustc is given -C linker=.../bin/mitts)
+       -> /usr/bin/gcc -> collect2 -> <staged-dir>/ld.bfd
 
-```text
 linker: /usr/lib64/ccache/gcc (gcc (GCC) 16.2.1 ...) with bfd (mitts-link 0.1.0)
 ```
 
-`mitts build --help` describes `--linker` as targeting "native Linux x86-64 or Apple
-Silicon executables", which matches: on riscv64 there is no benefit here.
+The build did complete on rucd-editor: 731 s wall / 739.40 s internal, 415 compiled, 101
+cached, 0 errors, same v0.2 banner and identical render output, `libfontconfig.so.1` still
+in `DT_NEEDED`, all `ldd` deps resolve. So Bug 3's shim does not break linkage in that
+mode either, which was worth confirming separately.
 
-**Recommendation on this board: do not use `--linker=mitts`.** Use mitts as the build
-scheduler and keep `-C linker=clang -C link-arg=-fuse-ld=wild`, which is what
-`build/build-rucd-mitts.sh` does and what produces a confirmed
-`clang ... with wild (Wild 0.11.0)` link step.
+It emits a structurally different ELF from the same source and profile:
+
+| | clang + wild | gcc + `--linker=mitts` |
+|---|---|---|
+| size | 37,463,664 | 25,740,272 |
+| section headers | 41 | 21 |
+| named `.text` / `.rodata` / `.data` | present | absent |
+| `.symtab` | present | absent |
+| `.note.gnu.build-id` | present | absent |
+| `.comment` (GCC tag) | present | absent |
+
+Code is still present - the first `LOAD` segment carries `R E`, the entry point is set,
+and the program runs - the named section headers are simply not emitted. So the 11.7 MB
+gap is not only debug info: after `strip --strip-debug` on the wild build (30,988,648) the
+other binary is still about 5.2 MB smaller. Practical cost is tooling: without `.symtab`
+and section headers, `objdump -d`, `nm`, backtraces, `perf`, and build-id based symbol
+lookup all lose information.
+
+Unconfirmed detail, recorded so it is not mistaken for fact: the staged binary was named
+`ld.bfd` while mitts labels the backend `mitts-link 0.1.0`, so the likely mechanism is
+mitts staging its own linker under the name the gcc driver looks up. The staging directory
+lives under `~/.jcode/scratch/mitts-linker-<pid>-<n>/` and is deleted as soon as the link
+finishes, which takes under a second on a small crate, so repeated attempts to hash that
+file and compare it against `~/.cargo/bin/mitts-link` never caught it in time. Whether the
+implementation is genuinely mitts-link or the system bfd is therefore taken from mitts' own
+report line, not independently verified. This does not affect the conclusion, since both
+possibilities involve gcc.
 
 ## Measured results
 
 All builds below are `--release`, `-j 8`, on this board.
 
-| recipe | outcome |
-|---|---|
-| cargo + clang + wild, rucd-editor | works (pre-existing baseline) |
-| mitts + clang + wild, slint 1.19.1 `slint-compiler`/`slint-lsp`, Bugs 1-3 worked around | 898.93 s, 479 compiled, 107 cached, 0 errors |
-| mitts `--linker=mitts`, slint 1.19.1, Bugs 1-3 worked around | 814.72 s, 435 compiled, 151 cached, but links with gcc + bfd |
-| mitts + clang + wild, rucd-editor, euclid patched | 691.92 s, 413 compiled, 103 cached, 0 errors |
-| **mitts + clang + wild, rucd-editor, zero patches, shim only** | **178.12 s, 24 compiled, 492 cached, 0 errors** |
+Read these numbers with care. Two different clocks appear: **wall** (outer `time`, the
+whole command including startup and resolution) and **mitts internal** (the
+`completed in` line mitts prints for its own profile). They are not interchangeable, and
+the gap between them is not fixed cost - it scales with how much work the run skipped.
+
+The column that decides comparability is **units compiled vs from the cache**. A warm run
+that compiles 24 units and a cold run that compiles 413 are different experiments, and
+comparing their totals directly is meaningless. Earlier revisions of this file listed
+cold and warm figures side by side without saying so.
+
+For trustworthy timings use `build/build-rucd-mitts.sh`: it wraps the build in `time`,
+records wall, internal, unit counts and cache mode on one `TIMING` line in a persistent
+log, and for cold runs passes `--no-cache` into a separate target dir.
+
+```bash
+bash milkv-titan-f45/build/build-rucd-mitts.sh              # warm, clang + wild
+CACHE=off bash milkv-titan-f45/build/build-rucd-mitts.sh    # cold, --no-cache
+```
+
+| recipe | wall | mitts internal | units | errors |
+|---|---|---|---|---|
+| cargo + clang + wild, rucd-editor | works, pre-existing baseline | - | - | 0 |
+| mitts + clang + wild, rucd-editor, zero patches, shim only | 178.12 s | 178.12 s | 24 compiled, 492 cached | 0 |
+| mitts + clang + wild, rucd-editor, euclid patched | 691.92 s | 691.92 s | 413 compiled, 103 cached | 0 |
+| mitts + clang + wild, slint 1.19.1 compiler+lsp, Bugs 1-3 worked around | 898.93 s | 898.93 s | 479 compiled, 107 cached | 0 |
+| mitts `--linker=mitts`, slint 1.19.1, Bugs 1-3 worked around | 814.72 s | 814.72 s | 435 compiled, 151 cached | 0, but gcc driver |
+| mitts `--linker=mitts`, rucd-editor, zero patches | 731 s | 739.40 s | 415 compiled, 101 cached | 0, but gcc driver |
+
+The two `--linker=mitts` rows are kept only as evidence of what that flag does; they are
+not recommended recipes. See the linker section above.
+
+Only the two clang + wild rucd rows and the `--linker=mitts` rucd row were run in this
+kit's scripts. The wall figure for the last one is reconstructed from process start and
+binary mtime, since that run predates the `time` wrapper being added to the script; every
+future run logs wall and internal together. The three slint rows came from the earlier
+standalone recipes.
 
 Output equality was checked, not assumed:
 
