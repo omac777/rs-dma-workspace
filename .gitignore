@@ -1,4 +1,7 @@
 target/
+# mitts builds go to their own target dirs so cargo's target/ is never disturbed.
+# (cargo also drops a .gitignore inside each, but keep the rule explicit for clones.)
+target-mitts*/
 *.d
 bin-rucd-editor
 bin-rucd-editor.json

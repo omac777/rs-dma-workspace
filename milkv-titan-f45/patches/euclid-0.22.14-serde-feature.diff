@@ -1,0 +1,19 @@
+--- /home/fedora/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/euclid-0.22.14/Cargo.toml	2026-11-18 13:32:10.402134996 -0500
++++ /home/fedora/euclid-0.22.14-patched/Cargo.toml	2026-12-13 08:08:54.280609557 -0500
+@@ -53,7 +53,7 @@
+ [dependencies.serde]
+ version = "1.0"
+ features = ["serde_derive"]
+-optional = false
++optional = true
+ default-features = false
+ 
+ [dev-dependencies.serde_test]
+@@ -61,6 +61,7 @@
+ 
+ [features]
+ default = ["std"]
++serde = ["dep:serde"]
+ libm = ["num-traits/libm"]
+ std = ["num-traits/std"]
+ unstable = []
