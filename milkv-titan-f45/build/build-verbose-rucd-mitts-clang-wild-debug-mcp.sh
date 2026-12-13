@@ -4,10 +4,11 @@
 # mitts scheduler | clang compiler and link driver | wild backend | debug profile | slint/mcp
 #
 # This is the validated recipe on Milk-V Titan / Fedora 45. Same debug profile and the same
-# slint/mcp feature as the mitts-link sibling, but wild keeps .symtab, .debug_* and named
-# .text/.rodata/.data/.bss, so gdb, nm and objdump all work on the result. Prefer this one
-# for actual debugging; prefer ...-clang-mitts-link-... when the point of the run is to
-# exercise the mitts linker.
+# slint/mcp feature as the mitts-link sibling, but wild keeps .symtab and named
+# .text/.rodata/.data/.bss, so nm and objdump work on the result. Prefer this one
+# for symbol-level work; prefer ...-clang-mitts-link-... when the point of the run is to
+# exercise the mitts linker. For stepping through .rs source add DEBUGINFO=2, since the
+# release profile this builds through defaults to debug = 0.
 #
 # Validated numbers for the no-mcp form of this recipe (target-mitts, warm cache):
 #   516 units, 21 compiled / 495 from cache, mitts internal 117.53s, wall 118s,

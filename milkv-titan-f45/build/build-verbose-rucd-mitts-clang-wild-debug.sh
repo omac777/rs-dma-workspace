@@ -11,8 +11,10 @@
 # which honours transform-rotation. AGENTS.md forbids headless for pixel checks because the
 # software renderer's rotate()/scale() are no-ops (Slint TODO #6068).
 #
-# wild keeps .symtab and .debug_* so gdb/nm/objdump work. This is the script to reach for when
-# you actually want to debug; the mitts-link siblings are for exercising that linker.
+# wild keeps .symtab, so nm and objdump work and the linker retains any .debug_* the C/C++
+# deps emitted. Rust source-level stepping needs DEBUGINFO=1|2: this builds through the
+# release profile, whose debug default is 0. The mitts-link siblings are for exercising
+# that linker.
 set -euo pipefail
 
 KITTIP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

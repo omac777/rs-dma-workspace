@@ -61,6 +61,20 @@ a file or trusting an environment default:
 | linker | `wild` / `mitts-link` | `wild` = `clang -fuse-ld=wild`, validated default, keeps symbols. `mitts-link` = `clang -fuse-ld=mitts`, also gcc-free but loses `.symtab`/`.debug_*`/build-id |
 | `mode` | `debug` / `debug-mcp` / `release` | `debug` = opt-level 1, codegen-units 32, lto off. `debug-mcp` = same plus `--features slint/mcp` and `SLINT_BACKEND=headless-skia`. `release` = stock profile, no overrides |
 
+`debug` means *fast to iterate*, not *gdb-steppable*. Every script builds through the
+cargo `release` profile (`--release`), which defaults to `debug = 0`, so a plain `debug`
+run links a binary with symbol names but no Rust line tables. The `.debug_*` sections wild
+adds come from the skia/slint C++ objects, not from Rust. For source-level debugging pass
+the level explicitly, which is recorded in the provenance sidecar as part of `RUSTFLAGS`:
+
+```sh
+DEBUGINFO=2 bash build/build-verbose-rucd-mitts-clang-wild-debug-mcp.sh
+```
+
+`report_artifact` then prints the measured truth for every build (`nm symbols`,
+`rust .rs DIEs`, `DWARF line`) and says so when line info is absent, rather than letting
+the script name imply a capability the flags never requested.
+
 Three guardrails keep the name honest:
 
 1. `_rucd-env.sh` requires `LINKER`, `CC`, `CXX` and `RUSTFLAGS_BASE` from the caller and has

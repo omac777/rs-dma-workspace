@@ -126,7 +126,18 @@ run_mitts_build() {
   # only the link args, which would label a -C opt-level default build "debug" or leave a
   # release run with no way to tell the two apart.
   [ -n "${RUSTFLAGS_BASE:-}" ] || { echo "ERROR: RUSTFLAGS_BASE must be set by the calling script (use '-Z threads=1' for a true release, add '-C opt-level=1' for debug)"; exit 1; }
-  export RUSTFLAGS="${RUSTFLAGS_OVERRIDE:-$RUSTFLAGS_BASE $LD_ARGS}"
+  # DEBUGINFO=1|2 appends -C debuginfo=N so a run can be made gdb-steppable without
+  # renaming the script (the name's "debug" means the fast profile, see the mode table in
+  # the README). Leaving it unset keeps the validated default, which inherits the release
+  # profile's debug=0 and therefore has symbol names but no Rust line tables.
+  local di_args=""
+  if [ -n "${DEBUGINFO:-}" ]; then
+    case "$DEBUGINFO" in
+      0|1|2) di_args="-C debuginfo=$DEBUGINFO" ;;
+      *) echo "ERROR: DEBUGINFO must be 0, 1 or 2 (got $DEBUGINFO)"; exit 1 ;;
+    esac
+  fi
+  export RUSTFLAGS="${RUSTFLAGS_OVERRIDE:-${RUSTFLAGS_BASE}${di_args:+ $di_args} $LD_ARGS}"
 
   local log="$HOME/.local/share/milkv-titan-f45/logs/${tag}-$(date +%Y%m%d-%H%M%S).log"
   mkdir -p "$(dirname "$log")" 2>/dev/null || log=/dev/null
@@ -280,6 +291,22 @@ PROV
   printf '  .debug_*     : %s\n' "$(readelf -S -W "$bin" 2>/dev/null | grep -c '\.debug_')"
   printf '  build-id     : %s\n' "$(readelf -n "$bin" 2>/dev/null | grep -c 'Build ID')"
   printf '  missing deps : %s\n' "$(ldd "$bin" 2>&1 | grep -c 'not found')"
+  # "debug" in the script name is about iteration speed, and .debug_* sections can come
+  # from skia/slint C++ objects rather than Rust. Measure what gdb can actually use:
+  # line tables and Rust unit DIEs. A -C debuginfo=0 build has neither even when
+  # .debug_info is present.
+  local nm_count rs_dies line_secs
+  nm_count=$(nm "$bin" 2>/dev/null | wc -l)
+  rs_dies=$(readelf --debug-dump=info "$bin" 2>/dev/null | grep -cE 'DW_AT_name.*\.rs')
+  line_secs=$(readelf -S -W "$bin" 2>/dev/null | grep -c '\.debug_line')
+  printf '  nm symbols   : %s\n' "$nm_count"
+  printf '  rust .rs DIEs: %s\n' "$rs_dies"
+  printf '  DWARF line   : %s\n' "$line_secs"
+  if [ "$rs_dies" = 0 ]; then
+    echo "  note: no Rust line info (-C debuginfo=0); stepping through .rs source will not work."
+    echo "        for source-level gdb add DEBUGINFO=1 or 2; for symbol names also need a"
+    echo "        linker that keeps .symtab (wild does, mitts-link currently does not)."
+  fi
   # Compare against the other linker's artifact for the same mode when it exists, so the
   # cost of each linker is stated as a measured delta rather than a recollection.
   local other_bin=""
@@ -297,7 +324,9 @@ PROV
       "$(readelf -S -W "$other_bin" 2>/dev/null | grep -c '\.debug_')"
   fi
   if [ "$LINKER" = mitts-link ] && [ "$(readelf -S -W "$bin" | grep -cE '\] \.symtab ')" = 0 ]; then
-    echo "  note: no .symtab/.debug_* -> for gdb work rebuild with the ...-clang-wild script"
+    echo "  note: no .symtab/.debug_* -> nm/objdump lose most of their use here."
+    echo "        For symbol-level work use the ...-clang-wild script, and add DEBUGINFO=2"
+    echo "        if you also need Rust line info (neither linker supplies it by default)."
   fi
   echo "  runtime smoke:"
   timeout 10 "$bin" 2>&1 | head -3 || echo "  (no output within 10s)"
