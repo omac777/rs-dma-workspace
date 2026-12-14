@@ -6,3 +6,6 @@ target-mitts*/
 bin-rucd-editor
 bin-rucd-editor.json
 output-bin-rucd-editor
+# build/mcp diagnostics and scratch output
+*.log
+*.txt~
