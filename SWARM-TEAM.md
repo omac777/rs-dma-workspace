@@ -75,6 +75,29 @@ bash $KIT/build-verbose-rucd-mitts-clang-wild-release.sh      # production, on r
 provenance and artifact report, including a gcc-leakage count that should be zero:
 read that report instead of re-deriving it.
 
+### Temporary: the MCP recipe does not build today
+
+As of 2026-12-14 the `...-debug-mcp` recipe fails with `unresolved import
+slint::winit_030`, reproduced twice with identical output. Mitts resolves `slint` to
+`libslint-d1fcebdce141c74e.rlib` from its CAS cache, and that artifact carries no
+`winit_030` symbols, while several other cached `libslint-*.rlib` files do. So the
+feature-enabled build exists in the cache but the lookup does not select it. Not
+investigated further by decision: the cause is mitts-side and it is expected to be fixed
+upstream. It is not a source defect, since the same tree builds clean through cargo, 25
+tests pass, and clippy is clean.
+
+Until mitts corrects it, build the MCP binary with what works:
+
+```sh
+SLINT_EMIT_DEBUG_INFO=1 cargo build -p rs-dma-uml-collab-diagram \
+  --bin rucd-editor --features slint/mcp
+```
+
+That lands the binary at `target/debug/rucd-editor`, which is also where an already
+open editor instance expects to be relaunching from. Re-test the kit recipe before
+recommending it again; if it succeeds, delete this subsection rather than leaving a
+stale workaround behind, since a workaround that outlives its bug is worse than the bug.
+
 Non-negotiables:
 
 - Compiler `clang` and `clang++`, linker `wild`. Not `gcc`, `g++`, or `ld.bfd`.
@@ -123,29 +146,37 @@ The Slint editor embeds an MCP server, and UI claims are verified against the ru
 window rather than inferred from the element tree or from log lines alone.
 
 ```sh
-KIT=/home/fedora/milkv-titan-f45-vibe-jcode/rs-dma-workspace/milkv-titan-f45/build
-bash $KIT/build-verbose-rucd-mitts-clang-wild-debug-mcp.sh
+SLINT_EMIT_DEBUG_INFO=1 cargo build -p rs-dma-uml-collab-diagram \
+  --bin rucd-editor --features slint/mcp
+SLINT_MCP_PORT=8095 ./target/debug/rucd-editor some-file.rucd
 ```
 
-The MCP variant is what makes the tree readable; `SLINT_EMIT_DEBUG_INFO=1` is set by
-`_rucd-env.sh` and must be present at build time, because the Slint code generator reads
-it. Note the MCP script exports `SLINT_BACKEND=headless-skia` by default. That is headless
-*events* with the Skia renderer, which still honours `transform-rotation`, and it is not
-the bare `headless` that `AGENTS.md` forbids. For a real pixel check, override to headed
-and look at the window under Wayland, since the software renderer makes `rotate()` and
-`scale()` no-ops and silently flattens every rotated label:
+`SLINT_EMIT_DEBUG_INFO=1` has to be set for the *build*, not the run: the Slint code
+generator reads it, and without it the element tree comes back unreadable. Launch headed
+under Wayland. The software renderer makes `rotate()` and `scale()` no-ops, which silently
+flattens every rotated label, so a headless or software-rendered window cannot be used to
+judge anything about label geometry.
 
-```sh
-SLINT_BACKEND= bash $KIT/build-verbose-rucd-mitts-clang-wild-debug-mcp.sh
-```
+The kit's `build-verbose-rucd-mitts-clang-wild-debug-mcp.sh` is meant to be the one-liner
+for this and is the better path once it builds; see the temporary workaround in section 3.
+When it does work, note it exports `SLINT_BACKEND=headless-skia` by default. That is
+headless *events* with the Skia renderer, which still honours `transform-rotation`, and it
+is not the bare `headless` that `AGENTS.md` forbids. Override to headed for a real pixel
+check with `SLINT_BACKEND=`.
 
 What the tree is good and bad for:
 
 - Prefer `get_element_tree` and `accessibleLabel` over screenshot diffing for state.
-- Element handles go stale after any re-render. Re-query before clicking.
-- The tree reports unrotated geometry, so a broken transform shows in pixels only.
-- Screenshots can come back blank over MCP while the real window is fine. Do not
-  conclude a rendering defect from a blank capture; check the tree and the log.
+- Handles are per-query. Any re-render, including one caused by your own click, invalidates
+  every handle from the previous call, so re-query before each interaction. A stale handle
+  errors with `element that was destroyed` rather than clicking the wrong thing.
+- The tree reports unrotated geometry, so a broken transform is invisible in it and only
+  shows in pixels. Prefer the tree for *state* (which fields, which values, what is visible)
+  and pixels for *transform correctness*.
+- Those two facts collide: pixel capture can also come back empty. When both fail, fall back
+  to the app's own log output and to the tree, and say which one the claim rests on.
+- `dispatch_pointer_scroll` and `scroll_element` both work on the pane, so scroll behaviour
+  is testable rather than assumed.
 
 A claim about the UI is not verified until something on screen or in the tree agrees
 with it. That has already caught a persistence bug that unit tests could not see:
