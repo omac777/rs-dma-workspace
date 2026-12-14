@@ -172,6 +172,11 @@ Dotted message sequence numbers are requirement identities, not display indices.
 - Keep the GUI simple with progressive disclosure. No traceability badges on the
   canvas.
 
+`RTM-schema-review.md` carries the full findings list, with a 2026-12-14 status note at the
+top marking what is closed. Still open there: no CSV/Markdown export (H4), `version` is
+written but never branched on (H1), `sequence_number` is unique but unsortable (M3),
+`at_unix == 0` is an ambiguous sentinel (M1), and the duplicate wording (H3).
+
 ## 7. Workspace layout
 
 ```

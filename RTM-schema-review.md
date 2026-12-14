@@ -28,6 +28,38 @@ cargo clippy  --offline -p rs-dma-lib --all-targets 1 new lint (S1)
 
 ---
 
+## Status update: 2026-12-14
+
+The tree moved again after the snapshot above, so this section records what changed. The
+findings below are left as written for the record; check here before acting on one.
+
+Closed the next day, each verified against the source rather than against this document:
+
+| Finding | What closed it |
+|---|---|
+| **B1** `derived_trace` read by nothing, able to make a file unopenable | Now ignored on read and recomputed. `io.rs:68` says so, and a stale file can no longer claim a stage its fields do not support. |
+| **H2** Placeholder text buys a full stage | `filled()` (`diagram.rs:284`) denylists `tbd`, `todo`, `n/a`, `na`, `none` and short strings, with the reasoning written down at the call site. |
+| **H5** Non-canonical spellings defeat uniqueness | Caught on the write path instead of canonicalised on read: `parse_sequence` (`main.rs:510`) rejects a leading zero outright, so `01` and `1` can never both be accepted. |
+| **H6** `elicited_id` written but never read | `find_by_citation` (`diagram.rs:568`) resolves through `canonical_spec_number`, so a citation written `1. 02` finds its row. |
+| **M2** Rejected renumber reverts with no visible error | Rejection banner plus the selection-change reset in editor commit `b28373e`. |
+
+Still open, and still worth the original reading:
+
+- **H1** `version` is written and defaulted but branched on nowhere: `grep '\.version'` finds
+  no reader in `io.rs` or `main.rs`.
+- **H3** The pane still says "requirement identifier(s) shared" (`main.rs:783`), which reads as
+  a trust problem rather than a count of untrustworthy rows.
+- **H4** No CSV or Markdown export; the matrix still cannot leave the tool.
+- **M1** `at_unix == 0` remains an ambiguous sentinel with no handling for it.
+- **M3** `sequence_number` is still a `String` (`diagram.rs:136`), so it is unique but not
+  sortable.
+
+Also fixed here, which this review did not cover: the message pane overflowed vertically and
+horizontally at normal sizes, leaving Apply unreachable. Now a `Flickable` viewport with a
+clip and a fitted button row, in editor commit `d0db9e8`.
+
+---
+
 ## 1. Closed since my first pass: these were real, and the fixes are right
 
 Worth confirming rather than skipping, because each was a genuine design bug and the fix for each
