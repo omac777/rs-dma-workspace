@@ -273,6 +273,11 @@ so every path I create is marked and never left at the top of the home directory
 - `~/.jcode/scratch` is mine to use freely, and the user cleared it as such. Items
   there need no marker: the directory already says whose they are. Use it for throwaway
   probes, clones, screenshots, and build logs instead of `/tmp`.
+- Scratch is disposable, so nothing durable may live only there. Conclusions, reports,
+  and handoffs go into the workspace and get committed; scratch keeps only what a wipe
+  can replace. Two analysis reports were found scratch-only on 2026-12-14 and are now
+  tracked as `milkv-titan-f45/message-pane-review-sam.md` and
+  `milkv-titan-f45/latex-texinfo-evidence-sam.md`.
 - Hidden paths an app or installer creates itself (`.texlive2026`, `.cargo`, `.rustup`)
   are not mine and are never renamed or moved.
 - `~/slint`, `~/mitts`, `~/jcode`, and `~/wild` are the real tool trees: leave them
