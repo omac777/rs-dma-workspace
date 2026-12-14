@@ -89,9 +89,18 @@ tests pass, and clippy is clean.
 Until mitts corrects it, build the MCP binary with what works:
 
 ```sh
-SLINT_EMIT_DEBUG_INFO=1 cargo build -p rs-dma-uml-collab-diagram \
+SLINT_EMIT_DEBUG_INFO=1 cargo +nightly build -p rs-dma-uml-collab-diagram \
   --bin rucd-editor --features slint/mcp
 ```
+
+State `+nightly` even though nightly is the rustup default here: `-Z threads=1` is
+nightly-only, so an implicit toolchain would break the moment the default changes. Say
+`cargo +nightly` and the command is self-describing.
+
+Do not add `RUSTFLAGS` to this. Appending flags for the editor crate re-fingerprints the
+whole dependency tree, including `slint` and Skia, which cost several minutes to rebuild on
+this board. The kit applies those flags through `mitts`; a plain cargo build does not need
+them to produce a testable binary.
 
 That lands the binary at `target/debug/rucd-editor`, which is also where an already
 open editor instance expects to be relaunching from. Re-test the kit recipe before
@@ -127,10 +136,15 @@ the shippable binary.
 Run all three and report each actual result. A skipped step is stated, not implied.
 
 ```sh
-cargo fmt --check
-cargo test
-cargo clippy --all-targets
+cargo +nightly fmt --check
+cargo +nightly test
+cargo +nightly clippy --all-targets
 ```
+
+Run them at the workspace root, not per package, and report the scope you actually used.
+`cargo fmt --check -p rs-dma-uml-collab-diagram` passing is not "the workspace is clean",
+and it is easy to write the short version without noticing you narrowed the command. A
+gate result should say which tree it covers.
 
 Two warnings in the workspace manifest are known and pre-existing: unused
 `version` and `edition` in `workspace.package`. Everything else is treated as
@@ -146,10 +160,16 @@ The Slint editor embeds an MCP server, and UI claims are verified against the ru
 window rather than inferred from the element tree or from log lines alone.
 
 ```sh
-SLINT_EMIT_DEBUG_INFO=1 cargo build -p rs-dma-uml-collab-diagram \
+SLINT_EMIT_DEBUG_INFO=1 cargo +nightly build -p rs-dma-uml-collab-diagram \
   --bin rucd-editor --features slint/mcp
-SLINT_MCP_PORT=8095 ./target/debug/rucd-editor some-file.rucd
+SLINT_MCP_PORT=8080 ./target/debug/rucd-editor some-file.rucd
 ```
+
+Port 8080 because that is what `.jcode/mcp.json` proxies: the `slint-uml` server entry is
+`mcp-proxy -> http://127.0.0.1:8080/mcp`. Launching on another port leaves the tools
+connected to a stale window or failing with `error sending request`, which reads like a
+server fault rather than a mismatch. Check `ss -ltn` for the listening port and compare it
+to that file before debugging the connection.
 
 `SLINT_EMIT_DEBUG_INFO=1` has to be set for the *build*, not the run: the Slint code
 generator reads it, and without it the element tree comes back unreadable. Launch headed
@@ -177,6 +197,23 @@ What the tree is good and bad for:
   to the app's own log output and to the tree, and say which one the claim rests on.
 - `dispatch_pointer_scroll` and `scroll_element` both work on the pane, so scroll behaviour
   is testable rather than assumed.
+- Named keys are **not** spelled. `dispatch_key_event` builds a `KeyPressed` event straight
+  from the `text` field, so `"Delete"` inserts the literal word and a `Key.Delete` handler
+  never fires. Send the codepoint from `i-slint-common/key_codes.rs`: Delete `\u007f`,
+  Escape `\u001b`, Return `\u000a`, Backspace `\u0008`, Tab `\u0009`. A shortcut that does
+  nothing is usually this, not a broken handler.
+- `find_elements_by_id` wants the qualified form (`MainWindow::svc-row`,
+  `DuckTypeWizard::type-edit`) and a bare id returns nothing. Note the dash: an element
+  named `type_edit` in `.slint` is published as `type-edit`. If a lookup comes back empty,
+  try the qualified dashed id before assuming the element is missing.
+- `get_element_tree` on the full window is far larger than the tool-result budget and the
+  tail gets replaced by a truncation notice, which makes JSON parsing fail with a confusing
+  error. Use `query_element_descendants` with a `matchElementTypeName` / `matchElementId`
+  stack, or `find_elements_by_id`. Giving an element an explicit id in `.slint` is what
+  makes it addressable; without one it can only be found by walking types.
+- Clicking an element outside a `Flickable` viewport is a silent no-op: the click lands, the
+  handle is valid, nothing happens. Buttons added to the bottom of the properties pane need
+  a `scroll_element` first. This looks exactly like a dead button.
 
 A claim about the UI is not verified until something on screen or in the tree agrees
 with it. That has already caught a persistence bug that unit tests could not see:
