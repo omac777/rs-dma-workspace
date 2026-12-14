@@ -58,6 +58,15 @@ Also fixed here, which this review did not cover: the message pane overflowed ve
 horizontally at normal sizes, leaving Apply unreachable. Now a `Flickable` viewport with a
 clip and a fitted button row, in editor commit `d0db9e8`.
 
+Deleting a requirement and undoing it no longer disturbs the sequence. `Action::DeleteMessage`
+carried only the message, and the undo appended it, so undoing a delete did not restore the
+diagram: it left the same set of rows in a different order, with the restored requirement at the
+bottom instead of back on its own row. The rows shifting up on delete is inherent and correct;
+reversing the delete was supposed to undo that, and did not. The action now carries the index the
+row occupied (`rs-dma-lib` `e48905f`) and undo inserts there, which is the same invariant the
+reorder work protects: order is identity-adjacent, not cosmetic. Verified live on 2026-12-14 -
+delete rows 1 and 2, two undos, both back on their own rows. Editor commit `d87281e`.
+
 ---
 
 ## 1. Closed since my first pass: these were real, and the fixes are right
