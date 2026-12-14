@@ -5,7 +5,7 @@
 # This is a SEPARATE tree from the rucd-editor workspace. It runs against a git
 # worktree of the slint checkout so the pristine ~/slint stays untouched:
 #
-#   git -C ~/slint worktree add /home/fedora/slint-mitts-test v1.19.1
+#   git -C ~/slint worktree add /home/fedora/milkv-titan-f45-vibe-jcode/slint-mitts-test-sam v1.19.1
 #
 # What differs from the plain cargo recipe: only `cargo` -> `mitts`, plus the three
 # workarounds. Env vars and flags are otherwise the known-good set, kept verbatim.
@@ -29,8 +29,8 @@ if [ "${DRY_RUN:-}" = "1" ]; then
 fi
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC="${SRC:-/home/fedora/slint-mitts-test}"
-EUCLID_PATCHED="${EUCLID_PATCHED:-$HOME/euclid-0.22.14-patched}"
+SRC="${SRC:-/home/fedora/milkv-titan-f45-vibe-jcode/slint-mitts-test-sam}"
+EUCLID_PATCHED="${EUCLID_PATCHED:-/home/fedora/milkv-titan-f45-vibe-jcode/euclid-0.22.14-patched-sam}"
 SHIM_ROOT="${SHIM_ROOT:-$HOME/.local/share/milkv-titan-f45/shim}"
 # Was /mnt/rust-ramdisk/pkgconfig-empty, which is tmpfs and gone after reboot.
 JOBS="${JOBS:-8}"

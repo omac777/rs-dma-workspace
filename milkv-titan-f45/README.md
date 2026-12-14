@@ -279,15 +279,16 @@ grep 'crate-name i_slint_common' build.log | grep -o 'feature="serde"'
 `slint-lsp` case. Apply with:
 
 ```bash
-cp -r "$(ls -d ~/.cargo/registry/src/*/euclid-0.22.14)" ~/euclid-0.22.14-patched
-patch -p1 -d ~/euclid-0.22.14-patched < milkv-titan-f45/patches/euclid-0.22.14-serde-feature.diff
+PATCHED=/home/fedora/milkv-titan-f45-vibe-jcode/euclid-0.22.14-patched-sam
+cp -r "$(ls -d ~/.cargo/registry/src/*/euclid-0.22.14)" "$PATCHED"
+patch -p1 -d "$PATCHED" < milkv-titan-f45/patches/euclid-0.22.14-serde-feature.diff
 ```
 
 then in the workspace `Cargo.toml`:
 
 ```toml
 [patch.crates-io]
-euclid = { path = "/home/fedora/euclid-0.22.14-patched" }
+euclid = { path = "/home/fedora/milkv-titan-f45-vibe-jcode/euclid-0.22.14-patched-sam" }
 ```
 
 and **`cargo update -p euclid`** - see Bug 4.

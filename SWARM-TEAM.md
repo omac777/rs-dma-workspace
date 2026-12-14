@@ -261,6 +261,23 @@ independent histories, and a parent-only commit silently fails to carry code. Th
 has happened: a commit captured log files while every source change stayed
 uncommitted.
 
+## 7a. Files I create outside the repo
+
+I share `/home/fedora` with the user and my files are indistinguishable from theirs,
+so every path I create is marked and never left at the top of the home directory.
+
+- Files: `-sam` before the extension, for example `palette-sam.txt`, `tree-sam.rpm`.
+- Directories: `-sam` appended, for example `ffmpeg-build-sam`, `slint-mitts-test-sam`.
+- Placement: inside this workspace root or `$JCODE_SCRATCH_DIR` (`~/.jcode/scratch`),
+  never loose in `/home/fedora`.
+- Hidden paths an app or installer creates itself (`.texlive2026`, `.cargo`, `.rustup`)
+  are not mine and are never renamed or moved.
+- `~/slint`, `~/mitts`, `~/jcode`, and `~/wild` are the real tool trees: leave them
+  exactly where they are, with their original names. Scratch clones that merely
+  mention those names do take `-sam`.
+- Moving a git worktree breaks its `gitdir` pointer. Repair it afterwards with
+  `git -C <main-repo> worktree repair <new-path>` and confirm with `worktree list`.
+
 ## 8. History of one conflict
 
 `AGENTS.md` used to say "Never use `mitts`. Use standard `cargo`." It was written
