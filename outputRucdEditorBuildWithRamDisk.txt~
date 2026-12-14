@@ -1,0 +1,883 @@
+cissy@thinkcenter-m70q-bootcf45cosmic:~$ ssh fedora@192.168.88.115
+fedora@192.168.88.115's password:
+Web console: https://buildhw-riscv-49.fedoraproject.org:9090/ or https://192.168.88.115:9090/
+
+Last login: Wed Dec  9 14:37:40 2026 from 192.168.88.114
+fedora@buildhw-riscv-49:~$ ls -lht|grep jcode
+drwxr-xr-x. 1 fedora fedora 1.8K Dec  8 19:04 milkv-titan-f45-vibe-jcode
+drwxr-xr-x. 1 fedora fedora  756 Dec  7 16:17 jcode
+fedora@buildhw-riscv-49:~$ cd milkv-titan-f45-vibe-jcode/
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode$ ls -lht
+total 76M
+-rw-r--r--. 1 fedora fedora 3.0K Dec  8 19:04 notesPodmanBuildF45JcodeContainerAndStart.txt
+-rw-r--r--. 1 fedora fedora 3.0K Dec  8 14:58 notesPodmanBuildF45JcodeContainerAndStart.txt~
+-rw-r--r--. 1 fedora fedora 3.0K Dec  6 16:45 notesSingaporeGlobalServiceEndpoint.txt
+-rw-r--r--. 1 fedora fedora  264 Dec  6 16:34 notesSingaporeGlobalServiceEndpoint.txt~
+-rwxr-xr-x. 1 fedora fedora 1.7K Dec  6 14:57 ssh-non-desktop-start-vibe-ai-f45-jcode.sh
+-rw-r--r--. 1 fedora fedora 9.2K Dec  4 21:22 allTheModelsForJens.json
+-rwxr--r--. 1 fedora fedora 2.3K Dec  4 15:04 start-vibe-ai-f45-jcode.sh
+drwxr-xr-x. 1 fedora fedora  186 Dec  4 14:42 gui-bench
+drwxr-xr-x. 1 fedora fedora  460 Nov 28 14:47 rs-dma-workspace
+-rwxr--r--. 1 fedora fedora 2.1K Nov 28 11:23 start-vibe-ai-f45-jcode.sh.backup
+-rw-r--r--. 1 fedora fedora  985 Nov 28 08:13 Containerfile
+-rw-r--r--. 1 fedora fedora  961 Nov 28 06:42 Containerfile~
+-rw-r--r--. 1 fedora fedora  75M Nov 28 06:14 Fedora-Container-Base-Generic-45-20261022.0.riscv64.oci.tar.xz
+-rw-r--r--. 1 fedora fedora  11K Nov 19 11:24 notesJcodeAlibabaModelStudio.txt
+-rw-r--r--. 1 fedora fedora 5.5K Oct  1 20:10 pressF10_help_about.py
+-rw-r--r--. 1 fedora fedora 3.5K Oct  1 19:43 get_parent_for_hamburgerMenu.py
+-rw-r--r--. 1 fedora fedora  86K Oct  1 19:28 justDump.txt
+-rw-r--r--. 1 fedora fedora 3.6K Oct  1 18:25 get_parent_for_hamburgerMenu_v2.py
+-rw-r--r--. 1 fedora fedora 2.8K Oct  1 18:07 get_parent_for_hamburgerMenu_v1.py
+-rw-r--r--. 1 fedora fedora  804 Oct  1 17:51 ok_dump_firefox_tree.py
+-rw-r--r--. 1 fedora fedora 7.0K Oct  1 17:16 test2.py
+-rw-r--r--. 1 fedora fedora 7.5K Oct  1 16:58 auto_firefox_help_about_screenshot.py
+-rw-r--r--. 1 fedora fedora 588K Oct  1 15:28 something.txt
+-rw-r--r--. 1 fedora fedora  618 Oct  1 15:27 ok_dump_firefox_tree_v1.py
+-rwxr--r--. 1 fedora fedora  558 Oct  1 14:24 enable_gnome_automation.sh
+-rw-r--r--. 1 fedora fedora 5.5K Oct  1 13:41 auto_dbus_screenshot.py
+-rw-r--r--. 1 fedora fedora 1.2K Oct  1 13:22 Containerfile.old
+-rw-r--r--. 1 fedora fedora 4.9K Oct  1 13:22 auto_gnome_screenshot_v3.py
+-rw-r--r--. 1 fedora fedora 3.5K Oct  1 13:15 auto_gnome_screenshot_v2.py
+-rw-r--r--. 1 fedora fedora 5.9K Oct  1 12:56 auto_gnome_screenshot_v1.py
+-rw-r--r--. 1 fedora fedora 5.2K Oct  1 12:16 terminal_automation_v2.py
+-rwxr-xr-x. 1 fedora fedora 5.4K Sep 21 11:37 terminal_automation_v1.py
+-rw-r--r--. 1 fedora fedora  441 Sep 20 16:17 factorial.rs
+drwxr-xr-x. 1 fedora fedora   78 Apr 10  2026 davidmarceau_ca-static
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode$ cd rs-dma-workspace/
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ ls
+AGENTS.md  allCliCommands28Nov2026.txt  allCliCommands28Nov2026.txt~  Cargo.lock  Cargo.toml  notesJcodeMcpServerAppStart.txt  rs-dma-lib  rs-dma-uml-collab-diagram  slint-mcp-launch.log  slint-mcp-stayalive.log  target
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ emacs notesBuildWithRamDisk.txt
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ fg
+-bash: fg: current: no such job
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ emacs notesBuildWithRamDisk.txt
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ cat notesBuildWithRamDisk.txt
+### 1. Bring Up the Ramdisk
+
+sudo mkdir -p /mnt/rust-ramdisk
+sudo mount -t tmpfs -o size=32G,noatime tmpfs /mnt/rust-ramdisk
+sudo chown "$USER":"$USER" /mnt/rust-ramdisk
+mkdir -p /mnt/rust-ramdisk/{target,tmp,mitts-cache}
+
+### 2. Build the Project with --linker=mitts
+
+cd /home/fedora/milkv-titan-f45-vibe-jcode/rs-dma-workspace
+
+CARGO_TARGET_DIR=/mnt/rust-ramdisk/target \
+TMPDIR=/mnt/rust-ramdisk/tmp \
+MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache \
+RUSTUP_TOOLCHAIN=nightly \
+CLANGCC=clang CLANGCXX=clang++ \
+SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja \
+SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' \
+BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" \
+RUSTFLAGS="-C opt-level=1 -Z threads=1" \
+time mitts +nightly build --release --linker=mitts -j 8 \
+  --config 'profile.release.codegen-units=32' \
+  --config 'profile.release.lto=false'
+
+### 3. Save Your Binary
+rsync --archive --verbose /mnt/rust-ramdisk/target/release/rucd-editor ~/milkv-titan-f45-vibe-jcode/rs-dma-workspace/target/release/rucd-editor
+
+### 4. Bring Down the Ramdisk
+sudo umount /mnt/rust-ramdisk
+
+### DONE
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ sudo mkdir -p /mnt/rust-ramdisk
+[sudo] password for fedora:
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ sudo mount -t tmpfs -o size=32G,noatime tmpfs /mnt/rust-ramdisk
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ sudo chown "$USER":"$USER" /mnt/rust-ramdisk
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ mkdir -p /mnt/rust-ramdisk/{target,tmp,mitts-cache}
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ cd /home/fedora/milkv-titan-f45-vibe-jcode/rs-dma-workspace
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ CARGO_TARGET_DIR=/mnt/rust-ramdisk/target \
+TMPDIR=/mnt/rust-ramdisk/tmp \
+MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache \
+RUSTUP_TOOLCHAIN=nightly \
+CLANGCC=clang CLANGCXX=clang++ \
+SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja \
+SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' \
+BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" \
+RUSTFLAGS="-C opt-level=1 -Z threads=1" \
+time mitts +nightly build --release --linker=mitts -j 8 \
+  --config 'profile.release.codegen-units=32' \
+  --config 'profile.release.lto=false'
+time: cannot run mitts: No such file or directory
+Command exited with non-zero status 127
+0.00user 0.00system 0:00.00elapsed 75%CPU (0avgtext+0avgdata 828maxresident)k
+0inputs+0outputs (0major+41minor)pagefaults 0swaps
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ source ~/.cargo/env
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ emacs notes
+notesBuildWithRamDisk.txt        notesBuildWithRamDisk.txt~       notesJcodeMcpServerAppStart.txt
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ emacs notesBuildWithRamDisk.txt
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ CARGO_TARGET_DIR=/mnt/rust-ramdisk/target TMPDIR=/mnt/rust-ramdisk/tmp MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1" time mitts +nightly build --release --linker=mitts -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'
+error: unexpected argument '--linker' found
+
+  tip: to pass '--linker' as a value, use '-- --linker'
+
+Usage: mitts build --release [-- <EXTRA_ARGS>...]
+
+For more information, try '--help'.
+Command exited with non-zero status 2
+0.01user 0.00system 0:00.02elapsed 100%CPU (0avgtext+0avgdata 11448maxresident)k
+0inputs+0outputs (0major+1316minor)pagefaults 0swaps
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ mitts --version
+mitts 0.5.14 (c5fc8fa52ebfd1d51803dec22c43de57152aa4b6)
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ cd ~/mitts/
+fedora@buildhw-riscv-49:~/mitts$ history|grep git
+  452  git fetch --all --tags
+  454  git checkout v0.5.12
+  455  git pull
+  456  git submodule update --init --recursive
+  461  cargo +nightly install --locked --bin wild --git https://github.com/wild-linker/wild.git wild-linker
+  463  git clone https://github.com/wild-linker/wild.git
+  468  git describe
+  494  git fetch --all --tags
+  495  git tag
+  497  git checkout v1.4.0
+  498  git diff
+  500  git checkout v1.4.0
+  507  git pull
+  508  git submodule update --init --recursive
+  597  git fetch --all --tags
+  598  git checkout v0.5.14
+  674  git diff axum-virthost-sni-davidmarceau-ca-static.service axum-virthost-sni-davidmarceau-ca-static.service.orig
+  798  history|grep git
+  799  git fetch --all --tags
+  800  git checkout v0.25.0
+  860  git fetch --all --tags
+  861  git pull
+  862  git tag
+  863  git checkout v0.10.1
+ 1014  history|grep git
+fedora@buildhw-riscv-49:~/mitts$ !860
+git fetch --all --tags
+remote: Enumerating objects: 426, done.
+remote: Counting objects: 100% (426/426), done.
+remote: Compressing objects: 100% (256/256), done.
+remote: Total 426 (delta 171), reused 388 (delta 148), pack-reused 0 (from 0)
+Receiving objects: 100% (426/426), 448.39 KiB | 5.09 MiB/s, done.
+Resolving deltas: 100% (171/171), completed with 47 local objects.
+From https://github.com/alex09x/mitts
+ * [new branch]      docs/cite-0.5.16                        -> origin/docs/cite-0.5.16
+ * [new branch]      feat/mitts-link-opt-in                  -> origin/feat/mitts-link-opt-in
+ * [new branch]      fix/global-verbosity-247                -> origin/fix/global-verbosity-247
+ * [new branch]      fix/lock-registry-entries-path-namesake -> origin/fix/lock-registry-entries-path-namesake
+ * [new branch]      fix/mitts-link-archive-ctime            -> origin/fix/mitts-link-archive-ctime
+ * [new branch]      fix/mitts-link-elf-extended-sections    -> origin/fix/mitts-link-elf-extended-sections
+ * [new branch]      fix/mitts-link-got-pcrel-addend         -> origin/fix/mitts-link-got-pcrel-addend
+ * [new branch]      fix/mitts-link-mllvm                    -> origin/fix/mitts-link-mllvm
+   0894dde..e61aec9  main                                    -> origin/main
+ * [new branch]      release-0.5.16                          -> origin/release-0.5.16
+ * [new tag]         v0.5.15                                 -> v0.5.15
+ * [new tag]         v0.5.16                                 -> v0.5.16
+fedora@buildhw-riscv-49:~/mitts$ git checkout v0.5.16
+Previous HEAD position was c5fc8fa Release 0.5.14: an edited registry copy plans with the published dependencies and features (#242)
+HEAD is now at a690e28 Release 0.5.16 (#249)
+fedora@buildhw-riscv-49:~/mitts$ git pull
+You are not currently on a branch.
+Please specify which branch you want to merge with.
+See git-pull(1) for details.
+
+    git pull <remote> <branch>
+
+fedora@buildhw-riscv-49:~/mitts$ git submodule update --init --recursive
+fedora@buildhw-riscv-49:~/mitts$ git pull origin main
+From https://github.com/alex09x/mitts
+ * branch            main       -> FETCH_HEAD
+Updating a690e28..e61aec9
+Fast-forward
+ CITATION.cff                                                  |   8 ++--
+ README.md                                                     |  16 +++----
+ action.yml                                                    |   2 +-
+ crates/mitts-link/Cargo.lock                                  |  88 ++++++++++++++++++++++++++++++++++
+ crates/mitts-link/Cargo.toml                                  |  19 ++++++++
+ crates/mitts-link/README.md                                   | 207 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/archive.rs                              | 280 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/bytes.rs                                |  89 +++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/gc.rs                                   | 275 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/got.rs                                  | 249 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/got/symbol_slots.rs                     | 139 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/groups.rs                               | 108 ++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/image.rs                                | 390 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/image/padding.rs                        | 295 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/image/rust_metadata.rs                  |  61 ++++++++++++++++++++++++
+ crates/mitts-link/src/image/section_headers.rs                |  92 ++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/imports.rs                              | 349 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/imports/exports.rs                      | 295 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental.rs                          | 344 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/cache.rs                    | 345 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/cache/recovery.rs           | 114 +++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/cache/stage.rs              | 148 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/cache/tests.rs              |  81 ++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/dead.rs                     |  83 +++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/invocation.rs               | 132 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/layout.rs                   | 378 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/names.rs                    | 127 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/preflight.rs                | 218 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/range_io.rs                 | 158 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/record.rs                   | 206 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/repair.rs                   | 297 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/repair/targets.rs           | 133 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/shape.rs                    | 225 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/shape/budget.rs             |  54 +++++++++++++++++++++
+ crates/mitts-link/src/incremental/shape/fingerprint.rs        | 335 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/shape/hash.rs               |  92 ++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/shape/padding.rs            |  99 +++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/shape/probe.rs              |  63 +++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/state.rs                    | 398 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/state/output.rs             |  30 ++++++++++++
+ crates/mitts-link/src/incremental/state/patch.rs              | 112 ++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/state/reader.rs             |  87 ++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/state/repair.rs             | 180 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/state/summary.rs            |  77 ++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/state/symbol_motion.rs      | 164 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/state/window.rs             | 123 ++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/state_image.rs              | 165 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/symbol_motion.rs            | 188 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/verification.rs             | 108 ++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/window.rs                   | 151 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/incremental/workers.rs                  |  76 ++++++++++++++++++++++++++++++
+ crates/mitts-link/src/input.rs                                | 353 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/input/requirements.rs                   | 286 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/input/selection.rs                      | 360 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/input_file.rs                           | 320 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/input_file/archive_file.rs              | 190 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/input_file/member_pool.rs               | 276 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/input_file/members.rs                   | 168 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/input_file/snapshot.rs                  | 194 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/input_file/standalone.rs                | 374 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/input_file/standalone/tests.rs          | 152 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/input_file/tests.rs                     | 135 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/link.rs                                 | 372 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/link/reflow.rs                          | 142 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/link/relocate.rs                        | 391 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/link/relocate/tests.rs                  | 139 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/link/symbol_motion.rs                   | 219 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/link/symbols.rs                         | 321 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho.rs                                |  61 ++++++++++++++++++++++++
+ crates/mitts-link/src/macho/archive.rs                        | 305 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/archive/index.rs                  | 144 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/archive/source.rs                 | 215 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/commands.rs                       | 386 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/compact_unwind.rs                 | 308 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/compact_unwind/records.rs         | 158 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/dylib.rs                          | 389 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/dylib/tests.rs                    | 144 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/eh_frame.rs                       | 230 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/export_trie.rs                    | 106 +++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/image.rs                          | 251 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/layout.rs                         | 392 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/layout/sections.rs                | 155 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/live.rs                           | 200 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/object.rs                         | 393 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/object/linker_options.rs          |  78 +++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/object/subsections.rs             | 325 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/options.rs                        | 263 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/relocate.rs                       | 393 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/relocate/instructions.rs          |  58 +++++++++++++++++++++++
+ crates/mitts-link/src/macho/resolve.rs                        | 363 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/resolve/archive_selection.rs      | 205 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/resolve/common.rs                 |  82 ++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/resolve/objc.rs                   | 178 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/resolve/search.rs                 |  62 ++++++++++++++++++++++++
+ crates/mitts-link/src/macho/resolve/symbols.rs                | 155 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/macho/tbd.rs                            | 265 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/main.rs                                 | 170 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/object.rs                               | 372 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/object/allocation_sizes.rs              | 211 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/object/payload.rs                       |  68 +++++++++++++++++++++++++++
+ crates/mitts-link/src/object/relocations.rs                   | 224 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/object/selected.rs                      | 306 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/object/selected/tests.rs                | 277 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/object/symbols.rs                       | 106 +++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/options.rs                              | 283 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/options/libraries.rs                    | 196 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/options/script.rs                       | 198 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/options/version_script.rs               | 151 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/pie.rs                                  | 279 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/pie/dynamic.rs                          | 310 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/response.rs                             | 154 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/shared.rs                               | 250 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/shared/metadata.rs                      | 325 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/startup.rs                              | 356 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/startup/notes.rs                        | 255 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/symbol_name.rs                          | 105 +++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/tls.rs                                  | 219 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/unwind.rs                               | 307 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/unwind/gc.rs                            | 191 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/unwind/records.rs                       | 227 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/unwind/reuse.rs                         | 247 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/src/workers.rs                              |  83 +++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/elf_executable.rs                     | 397 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/macho_executable.rs                   | 264 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/macho_executable/archive_and_dylib.rs | 172 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/macho_executable/dylib_inputs.rs      | 366 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/macho_executable/function_atoms.rs    | 275 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/macho_executable/runtime_symbols.rs   | 330 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/macho_executable/sparse_archive.rs    |  77 ++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/macho_response.rs                     | 139 ++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/archive_edges.rs              | 298 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/exception_frames.rs           | 156 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/got_relocations.rs            | 125 +++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental.rs                | 392 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental/archive_hints.rs  |  88 ++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental/code_growth.rs    | 214 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental/frame_growth.rs   | 130 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental/history.rs        | 379 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental/padding_growth.rs | 186 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental/proof_capture.rs  | 135 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental/reflow.rs         | 136 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental/repair.rs         | 160 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental/reserved_space.rs | 256 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental/state_format.rs   |  74 +++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/incremental/string_labels.rs  | 127 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/library_options.rs            | 299 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/library_script_edges.rs       | 214 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/parallel_relocations.rs       | 105 +++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/pie_executables.rs            | 399 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/section_gc.rs                 | 209 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/section_groups.rs             | 315 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/shared_exports.rs             | 170 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/shared_imports.rs             | 294 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/shared_output.rs              | 347 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/startup_crt.rs                | 280 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/thread_local.rs               | 306 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ crates/mitts-link/tests/support/unwind_frames.rs              | 273 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/github-action.md                                         |   6 +--
+ readme/README.ar.md                                           |  14 +++---
+ readme/README.de.md                                           |  14 +++---
+ readme/README.es.md                                           |  14 +++---
+ readme/README.fr.md                                           |  14 +++---
+ readme/README.ja.md                                           |  14 +++---
+ readme/README.ko.md                                           |  14 +++---
+ readme/README.pt-BR.md                                        |  14 +++---
+ readme/README.ru.md                                           |  14 +++---
+ readme/README.zh-CN.md                                        |  14 +++---
+ scripts/release/apple_sign.py                                 |  75 ++++++++++++++++++-----------
+ scripts/release/apple_verify.py                               |  66 ++++++++++++++++----------
+ scripts/release/assets.py                                     |  27 +++++++++--
+ scripts/release/package.sh                                    |  35 ++++++++++++--
+ scripts/release/test_apple_signing.py                         |  31 +++++++++++-
+ scripts/release/test_installer.py                             |  88 +++++++++++++++++++++++++++++++++-
+ scripts/release/test_release_assets.py                        |  62 ++++++++++++++++++++++--
+ scripts/release/test_selfhost_package.py                      |  12 ++++-
+ site/install.sh                                               |  54 ++++++++++++++++++++-
+ src/adapter/rust/builder.rs                                   |   5 ++
+ src/adapter/rust/compiler.rs                                  |  13 +++++-
+ src/adapter/rust/compiler_args.rs                             |   8 ++++
+ src/adapter/rust/compiler_args/linker.rs                      |  19 +++++++-
+ src/adapter/rust/dag_unit.rs                                  |   5 +-
+ src/adapter/rust/key.rs                                       |   9 ++++
+ src/adapter/rust/mod.rs                                       |   1 +
+ src/adapter/rust/native_linker.rs                             | 226 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ src/adapter/rust/types.rs                                     |   2 +
+ src/cli.rs                                                    |   4 ++
+ src/cli/build.rs                                              |   3 ++
+ src/cli/build_flags.rs                                        |  25 +++++++++-
+ src/cli/run.rs                                                |   3 ++
+ src/cli/rustc.rs                                              |   4 ++
+ src/cli/test.rs                                               |  12 +++++
+ tests/optional_mitts_linker_test.rs                           | 256 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 192 files changed, 34090 insertions(+), 153 deletions(-)
+ create mode 100644 crates/mitts-link/Cargo.lock
+ create mode 100644 crates/mitts-link/Cargo.toml
+ create mode 100644 crates/mitts-link/README.md
+ create mode 100644 crates/mitts-link/src/archive.rs
+ create mode 100644 crates/mitts-link/src/bytes.rs
+ create mode 100644 crates/mitts-link/src/gc.rs
+ create mode 100644 crates/mitts-link/src/got.rs
+ create mode 100644 crates/mitts-link/src/got/symbol_slots.rs
+ create mode 100644 crates/mitts-link/src/groups.rs
+ create mode 100644 crates/mitts-link/src/image.rs
+ create mode 100644 crates/mitts-link/src/image/padding.rs
+ create mode 100644 crates/mitts-link/src/image/rust_metadata.rs
+ create mode 100644 crates/mitts-link/src/image/section_headers.rs
+ create mode 100644 crates/mitts-link/src/imports.rs
+ create mode 100644 crates/mitts-link/src/imports/exports.rs
+ create mode 100644 crates/mitts-link/src/incremental.rs
+ create mode 100644 crates/mitts-link/src/incremental/cache.rs
+ create mode 100644 crates/mitts-link/src/incremental/cache/recovery.rs
+ create mode 100644 crates/mitts-link/src/incremental/cache/stage.rs
+ create mode 100644 crates/mitts-link/src/incremental/cache/tests.rs
+ create mode 100644 crates/mitts-link/src/incremental/dead.rs
+ create mode 100644 crates/mitts-link/src/incremental/invocation.rs
+ create mode 100644 crates/mitts-link/src/incremental/layout.rs
+ create mode 100644 crates/mitts-link/src/incremental/names.rs
+ create mode 100644 crates/mitts-link/src/incremental/preflight.rs
+ create mode 100644 crates/mitts-link/src/incremental/range_io.rs
+ create mode 100644 crates/mitts-link/src/incremental/record.rs
+ create mode 100644 crates/mitts-link/src/incremental/repair.rs
+ create mode 100644 crates/mitts-link/src/incremental/repair/targets.rs
+ create mode 100644 crates/mitts-link/src/incremental/shape.rs
+ create mode 100644 crates/mitts-link/src/incremental/shape/budget.rs
+ create mode 100644 crates/mitts-link/src/incremental/shape/fingerprint.rs
+ create mode 100644 crates/mitts-link/src/incremental/shape/hash.rs
+ create mode 100644 crates/mitts-link/src/incremental/shape/padding.rs
+ create mode 100644 crates/mitts-link/src/incremental/shape/probe.rs
+ create mode 100644 crates/mitts-link/src/incremental/state.rs
+ create mode 100644 crates/mitts-link/src/incremental/state/output.rs
+ create mode 100644 crates/mitts-link/src/incremental/state/patch.rs
+ create mode 100644 crates/mitts-link/src/incremental/state/reader.rs
+ create mode 100644 crates/mitts-link/src/incremental/state/repair.rs
+ create mode 100644 crates/mitts-link/src/incremental/state/summary.rs
+ create mode 100644 crates/mitts-link/src/incremental/state/symbol_motion.rs
+ create mode 100644 crates/mitts-link/src/incremental/state/window.rs
+ create mode 100644 crates/mitts-link/src/incremental/state_image.rs
+ create mode 100644 crates/mitts-link/src/incremental/symbol_motion.rs
+ create mode 100644 crates/mitts-link/src/incremental/verification.rs
+ create mode 100644 crates/mitts-link/src/incremental/window.rs
+ create mode 100644 crates/mitts-link/src/incremental/workers.rs
+ create mode 100644 crates/mitts-link/src/input.rs
+ create mode 100644 crates/mitts-link/src/input/requirements.rs
+ create mode 100644 crates/mitts-link/src/input/selection.rs
+ create mode 100644 crates/mitts-link/src/input_file.rs
+ create mode 100644 crates/mitts-link/src/input_file/archive_file.rs
+ create mode 100644 crates/mitts-link/src/input_file/member_pool.rs
+ create mode 100644 crates/mitts-link/src/input_file/members.rs
+ create mode 100644 crates/mitts-link/src/input_file/snapshot.rs
+ create mode 100644 crates/mitts-link/src/input_file/standalone.rs
+ create mode 100644 crates/mitts-link/src/input_file/standalone/tests.rs
+ create mode 100644 crates/mitts-link/src/input_file/tests.rs
+ create mode 100644 crates/mitts-link/src/link.rs
+ create mode 100644 crates/mitts-link/src/link/reflow.rs
+ create mode 100644 crates/mitts-link/src/link/relocate.rs
+ create mode 100644 crates/mitts-link/src/link/relocate/tests.rs
+ create mode 100644 crates/mitts-link/src/link/symbol_motion.rs
+ create mode 100644 crates/mitts-link/src/link/symbols.rs
+ create mode 100644 crates/mitts-link/src/macho.rs
+ create mode 100644 crates/mitts-link/src/macho/archive.rs
+ create mode 100644 crates/mitts-link/src/macho/archive/index.rs
+ create mode 100644 crates/mitts-link/src/macho/archive/source.rs
+ create mode 100644 crates/mitts-link/src/macho/commands.rs
+ create mode 100644 crates/mitts-link/src/macho/compact_unwind.rs
+ create mode 100644 crates/mitts-link/src/macho/compact_unwind/records.rs
+ create mode 100644 crates/mitts-link/src/macho/dylib.rs
+ create mode 100644 crates/mitts-link/src/macho/dylib/tests.rs
+ create mode 100644 crates/mitts-link/src/macho/eh_frame.rs
+ create mode 100644 crates/mitts-link/src/macho/export_trie.rs
+ create mode 100644 crates/mitts-link/src/macho/image.rs
+ create mode 100644 crates/mitts-link/src/macho/layout.rs
+ create mode 100644 crates/mitts-link/src/macho/layout/sections.rs
+ create mode 100644 crates/mitts-link/src/macho/live.rs
+ create mode 100644 crates/mitts-link/src/macho/object.rs
+ create mode 100644 crates/mitts-link/src/macho/object/linker_options.rs
+ create mode 100644 crates/mitts-link/src/macho/object/subsections.rs
+ create mode 100644 crates/mitts-link/src/macho/options.rs
+ create mode 100644 crates/mitts-link/src/macho/relocate.rs
+ create mode 100644 crates/mitts-link/src/macho/relocate/instructions.rs
+ create mode 100644 crates/mitts-link/src/macho/resolve.rs
+ create mode 100644 crates/mitts-link/src/macho/resolve/archive_selection.rs
+ create mode 100644 crates/mitts-link/src/macho/resolve/common.rs
+ create mode 100644 crates/mitts-link/src/macho/resolve/objc.rs
+ create mode 100644 crates/mitts-link/src/macho/resolve/search.rs
+ create mode 100644 crates/mitts-link/src/macho/resolve/symbols.rs
+ create mode 100644 crates/mitts-link/src/macho/tbd.rs
+ create mode 100644 crates/mitts-link/src/main.rs
+ create mode 100644 crates/mitts-link/src/object.rs
+ create mode 100644 crates/mitts-link/src/object/allocation_sizes.rs
+ create mode 100644 crates/mitts-link/src/object/payload.rs
+ create mode 100644 crates/mitts-link/src/object/relocations.rs
+ create mode 100644 crates/mitts-link/src/object/selected.rs
+ create mode 100644 crates/mitts-link/src/object/selected/tests.rs
+ create mode 100644 crates/mitts-link/src/object/symbols.rs
+ create mode 100644 crates/mitts-link/src/options.rs
+ create mode 100644 crates/mitts-link/src/options/libraries.rs
+ create mode 100644 crates/mitts-link/src/options/script.rs
+ create mode 100644 crates/mitts-link/src/options/version_script.rs
+ create mode 100644 crates/mitts-link/src/pie.rs
+ create mode 100644 crates/mitts-link/src/pie/dynamic.rs
+ create mode 100644 crates/mitts-link/src/response.rs
+ create mode 100644 crates/mitts-link/src/shared.rs
+ create mode 100644 crates/mitts-link/src/shared/metadata.rs
+ create mode 100644 crates/mitts-link/src/startup.rs
+ create mode 100644 crates/mitts-link/src/startup/notes.rs
+ create mode 100644 crates/mitts-link/src/symbol_name.rs
+ create mode 100644 crates/mitts-link/src/tls.rs
+ create mode 100644 crates/mitts-link/src/unwind.rs
+ create mode 100644 crates/mitts-link/src/unwind/gc.rs
+ create mode 100644 crates/mitts-link/src/unwind/records.rs
+ create mode 100644 crates/mitts-link/src/unwind/reuse.rs
+ create mode 100644 crates/mitts-link/src/workers.rs
+ create mode 100644 crates/mitts-link/tests/elf_executable.rs
+ create mode 100644 crates/mitts-link/tests/macho_executable.rs
+ create mode 100644 crates/mitts-link/tests/macho_executable/archive_and_dylib.rs
+ create mode 100644 crates/mitts-link/tests/macho_executable/dylib_inputs.rs
+ create mode 100644 crates/mitts-link/tests/macho_executable/function_atoms.rs
+ create mode 100644 crates/mitts-link/tests/macho_executable/runtime_symbols.rs
+ create mode 100644 crates/mitts-link/tests/macho_executable/sparse_archive.rs
+ create mode 100644 crates/mitts-link/tests/macho_response.rs
+ create mode 100644 crates/mitts-link/tests/support/archive_edges.rs
+ create mode 100644 crates/mitts-link/tests/support/exception_frames.rs
+ create mode 100644 crates/mitts-link/tests/support/got_relocations.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental/archive_hints.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental/code_growth.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental/frame_growth.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental/history.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental/padding_growth.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental/proof_capture.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental/reflow.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental/repair.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental/reserved_space.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental/state_format.rs
+ create mode 100644 crates/mitts-link/tests/support/incremental/string_labels.rs
+ create mode 100644 crates/mitts-link/tests/support/library_options.rs
+ create mode 100644 crates/mitts-link/tests/support/library_script_edges.rs
+ create mode 100644 crates/mitts-link/tests/support/parallel_relocations.rs
+ create mode 100644 crates/mitts-link/tests/support/pie_executables.rs
+ create mode 100644 crates/mitts-link/tests/support/section_gc.rs
+ create mode 100644 crates/mitts-link/tests/support/section_groups.rs
+ create mode 100644 crates/mitts-link/tests/support/shared_exports.rs
+ create mode 100644 crates/mitts-link/tests/support/shared_imports.rs
+ create mode 100644 crates/mitts-link/tests/support/shared_output.rs
+ create mode 100644 crates/mitts-link/tests/support/startup_crt.rs
+ create mode 100644 crates/mitts-link/tests/support/thread_local.rs
+ create mode 100644 crates/mitts-link/tests/support/unwind_frames.rs
+ create mode 100644 src/adapter/rust/native_linker.rs
+ create mode 100644 tests/optional_mitts_linker_test.rs
+fedora@buildhw-riscv-49:~/mitts$ git submodule update --init --recursive
+fedora@buildhw-riscv-49:~/mitts$ git checkout v0.5.16
+Previous HEAD position was e61aec9 Mitts Link: accept -mllvm from Apple clang 17 (#252)
+HEAD is now at a690e28 Release 0.5.16 (#249)
+fedora@buildhw-riscv-49:~/mitts$ history|grep mitts
+  403  tail -f mitts.build.log
+  448  RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+  451  cd mitts/
+  453  mitts --version
+  457  RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+  465  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'   -p wild-linker
+  470  cd mitts/
+  471  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'
+  472  install -m755 target/release/mitts "$HOME/.cargo/bin/mitts"
+  473  mitts --version
+  477  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'
+  501  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'
+  509  RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'   -p slint -p slint-viewer -p slint-compiler
+  510  RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'   --manifest-path demos/printerdemo/rust/Cargo.toml   --features slint/renderer-skia
+  511  RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'   --manifest-path examples/wgpu_texture/Cargo.toml
+  514  RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'
+  518  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --verbose --verbose --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false' > mitts.build.log 2>&1
+  519  cat mitts.build.log
+  534  tail -f mitts.build.log
+  556  mitts clean
+  557  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly -vvv build --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false' > mitts.build.log 2>&1
+  558  cat mitts.build.log
+  559  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly -vv build --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false' > mitts.build.log 2>&1
+  560  cat mitts.build.log
+  561  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build -vv --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false' > mitts.build.log 2>&1
+  562  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build -vv --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+  564  mitts clean
+  565  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build -vv --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+  568  mitts clean
+  569  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build -vv --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+  571  mitts clean
+  572  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build -vv --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false' > mitts.build.log 2>&1
+  574  mitts clean
+  594  mitts --version
+  596  cd mitts/
+  599  RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build -vv --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+  601  cd ~/mitts/
+  602  install -m755 target/release/mitts "$HOME/.cargo/bin/mitts"
+  603  mitts --version
+  607  mitts clean
+  608  MITTS_CACHE_DIR=$(mktemp -d) RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build -vv --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false' > mitts-0-5-14.build.log 2>&1
+  609  more mitts-0-5-14.build.log
+  630  MITTS_CACHE_DIR=$(mktemp -d) RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+  632  MITTS_CACHE_DIR=$(mktemp -d) RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+  728  rm mitts.build.log
+  739  rm mitts-0-5-14.build.log
+  796  history|grep mitts
+  803  mitts --version
+  804  RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'
+  844  history|grep mitts
+  845  MITTS_CACHE_DIR=$(mktemp -d) RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+  847  MITTS_CACHE_DIR=$(mktemp -d) RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+  867  MITTS_CACHE_DIR=$(mktemp -d) RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build -p lact --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+ 1006  mkdir -p /mnt/rust-ramdisk/{target,tmp,mitts-cache}
+ 1008  CARGO_TARGET_DIR=/mnt/rust-ramdisk/target TMPDIR=/mnt/rust-ramdisk/tmp MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1" time mitts +nightly build --release --linker=mitts -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'
+ 1011  CARGO_TARGET_DIR=/mnt/rust-ramdisk/target TMPDIR=/mnt/rust-ramdisk/tmp MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1" time mitts +nightly build --release --linker=mitts -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'
+ 1012  mitts --version
+ 1013  cd ~/mitts/
+ 1022  history|grep mitts
+fedora@buildhw-riscv-49:~/mitts$ !632
+MITTS_CACHE_DIR=$(mktemp -d) RUSTUP_TOOLCHAIN=nightly RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8 --config 'profile.release.codegen-units=32' --config 'profile.release.lto=false'
+⚡ Mitts Build build [release] · mitts 0.5.14 ──────────────────────────────────────────
+⠹ [release] Planning compilation...                                                                                                                                                                                              [mitts::stats] compiled=133 cached=0 tainted=0 total=133 fast_lock=0
+┌─ 🔨 Compiled target [release]
+│  ├─ [compile] 133 units: 133 compiled
+│  └─ [compile] Compiled mitts@0.5.16::bin:mitts
+│  toolchain: rustc 1.102.0-nightly (d25cb0721 2026-12-06) · nightly-riscv64gc-unknown-linux-gnu
+│  linker: clang (clang version 22.1.8 (Fedora 22.1.8-22.0.riscv64.fc45)) with wild (Wild 21d6feed2f9b37c2c402f63df1cb133ca8d3cfeb (compatible with GNU linkers))
+│  time: fast lock 0.04s · resolve and plan 5.04s · keys 0.02s · build 253.55s · rustc 771.26s over 133 units (compile 770.72s, link 0.54s in 1)
+└─ ✨ release profile completed in 258.76s (133 compiled)
+
+1379.18user 41.90system 4:18.84elapsed 549%CPU (0avgtext+0avgdata 1761680maxresident)k
+435640inputs+1450296outputs (786major+3496789minor)pagefaults 0swaps
+fedora@buildhw-riscv-49:~/mitts$ history|grep install|grep mitts
+  472  install -m755 target/release/mitts "$HOME/.cargo/bin/mitts"
+  602  install -m755 target/release/mitts "$HOME/.cargo/bin/mitts"
+ 1024  history|grep install|grep mitts
+fedora@buildhw-riscv-49:~/mitts$ !602
+install -m755 target/release/mitts "$HOME/.cargo/bin/mitts"
+fedora@buildhw-riscv-49:~/mitts$ cd ..
+fedora@buildhw-riscv-49:~$ cd /home/fedora/milkv-titan-f45-vibe-jcode/rs-dma-workspace
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ mitts --version
+mitts 0.5.16 (a690e28bdfd1be06a101e9b2a408f56f2d4260ec)
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ CARGO_TARGET_DIR=/mnt/rust-ramdisk/target TMPDIR=/mnt/rust-ramdisk/tmp MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1" time mitts +nightly build --release --linker=mitts -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'
+error: unexpected argument '--linker' found
+
+  tip: to pass '--linker' as a value, use '-- --linker'
+
+Usage: mitts build --release [-- <EXTRA_ARGS>...]
+
+For more information, try '--help'.
+Command exited with non-zero status 2
+0.01user 0.01system 0:00.02elapsed 91%CPU (0avgtext+0avgdata 11424maxresident)k
+128inputs+0outputs (1major+1304minor)pagefaults 0swaps
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ mitts help
+Rust-first build and package tooling with a shared artifact cache
+
+Usage: mitts [OPTIONS] <COMMAND>
+
+Commands:
+  build              Compile the local package and its dependencies into the isolated Mitts target
+  rustc              Run native rustc queries for the selected package target
+  check              Check a package to catch errors without producing binary artifacts
+  clippy             Run Clippy lints over local packages in the workspace
+  fmt                Format Rust source files in the workspace using rustfmt
+  bench              Compile and run the benchmark targets of a package in the bench profile
+  test               Execute unit and integration tests of a package
+  coverage           Generate code coverage using LLVM source-based coverage tools
+  llvm-cov           Cargo-compatible llvm-cov wrapper command
+  run                Run a binary of the local package
+  explain            Explain the effective build plan, compilation units, and cache eligibility
+  metadata           Print a target-filtered package and dependency graph as JSON
+  fetch              Fetch dependencies into the global source store
+  package            Create a source package archive
+  publish            Publish a source package to crates.io
+  gc                 Prune old or unreferenced CAS objects according to storage quotas
+  clean              Remove generated artifacts and fast build lock for the workspace
+  new                Create a new Cargo package
+  init               Create a new Cargo package in an existing directory
+  locate-project     Print a JSON representation of a Cargo.toml file's location
+  pkgid              Print a fully qualified package specification
+  version            Show version information
+  generate-lockfile  Generate the lockfile for a package
+  update             Update dependencies as recorded in the local lock file
+  tree               Display a tree visualization of a dependency graph
+  add                Add dependencies to a Cargo.toml manifest file
+  remove             Remove dependencies from a Cargo.toml manifest file [alias: rm]
+  doc                Build a package's documentation [alias: d]
+  rustdoc            Build a package's documentation, using specified custom flags
+  fix                Automatically fix lint warnings reported by rustc
+  vendor             Vendor all dependencies for a project locally
+  search             Search packages in the registry
+  info               Display information about a package
+  login              Log in to a registry
+  logout             Remove an API token from the registry locally
+  owner              Manage the owners of a crate on the registry
+  yank               Remove a pushed crate from the index
+  install            Install a Rust binary
+  uninstall          Remove a Rust binary
+  report             Generate and display various kinds of reports
+  help               Print this message or the help of the given subcommand(s)
+
+Options:
+      --color <WHEN>  Coloring of Mitts' output: auto, always or never (default: CARGO_TERM_COLOR, else auto) [possible values: auto, always, never]
+  -Z <FLAG>           Unstable Cargo flags: `-Z unstable-options` is accepted; rustc's -Z flags go in RUSTFLAGS
+  -h, --help          Print help
+  -V, --version       Print version
+
+Toolchain:
+  mitts +TOOLCHAIN <COMMAND>  Use that rustup toolchain, like cargo +nightly (sets RUSTUP_TOOLCHAIN)
+  mitts -C DIR <COMMAND>      Run as if Mitts was started in DIR
+
+Environment Variables:
+  MITTS_JOBS=N          Limit concurrent native build units to a positive integer (-j/--jobs N overrides it)
+  MITTS_TIMINGS=1       Enable sub-millisecond phase timings and I/O metrics on stderr
+  MITTS_SLOW_UNITS=DURATION Report units still running after DURATION, with their command (default 5m; off = never; --slow-units wins)
+  MITTS_LINK_TIMING=0   Do not measure link times (Mitts otherwise runs the cc-style linker driver for rustc)
+  MITTS_NO_REFLINK=1    Disable CoW reflink (FICLONE/clonefile) to force byte copying
+  MITTS_NO_HARDLINK=1   Disable intra-workspace zero-copy hardlinks
+  MITTS_VERIFY_RESTORE=1 Re-hash every cache object before restoring it
+  MITTS_CACHE_IO_BUDGET=N Cache readers allowed at once (0 = unbounded; default 1 on macOS)
+  MITTS_STORE_HARDLINKS=0|1 Store objects reach target/ by reflink, else read-only hardlink (default); 0 = copy instead, 1 = always link
+  MITTS_GIT=<path>      git binary used to clone git dependencies (default: git on PATH)
+  MITTS_INDEX_TTL_SECS=N  How long cached sparse-index entries are trusted when online (default 900)
+  MITTS_NET_RETRY=N     Retries of a registry request after a network error, 408, 429 or 5xx, after 1, 3 and 5 s (default 3; 0 = none)
+  MITTS_FAST_LOCK=0|1   Fast build lock with an explicit --cache-dir (default: on only for the default cache root)
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ CARGO_TARGET_DIR=/mnt/rust-ramdisk/target TMPDIR=/mnt/rust-ramdisk/tmp MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1" time mitts +nightly build --release --linker=mitts -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'
+error: unexpected argument '--linker' found
+
+  tip: to pass '--linker' as a value, use '-- --linker'
+
+Usage: mitts build --release [-- <EXTRA_ARGS>...]
+
+For more information, try '--help'.
+Command exited with non-zero status 2
+0.01user 0.00system 0:00.01elapsed 105%CPU (0avgtext+0avgdata 11332maxresident)k
+0inputs+0outputs (0major+1305minor)pagefaults 0swaps
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ mitts version
+mitts 0.5.16 (a690e28bdfd1be06a101e9b2a408f56f2d4260ec)
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ CARGO_TARGET_DIR=/mnt/rust-ramdisk/target TMPDIR=/mnt/rust-ramdisk/tmp MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache RUSTUP_TOOLCHAIN=nightly CLANGCC=clang CLANGCXX=clang++ SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1" time mitts +nightly build --release --linker=mitts -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'
+error: unexpected argument '--linker' found
+
+  tip: to pass '--linker' as a value, use '-- --linker'
+
+Usage: mitts build --release [-- <EXTRA_ARGS>...]
+
+For more information, try '--help'.
+Command exited with non-zero status 2
+0.01user 0.00system 0:00.01elapsed 105%CPU (0avgtext+0avgdata 11516maxresident)k
+0inputs+0outputs (0major+1303minor)pagefaults 0swaps
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ CARGO_TARGET_DIR=/mnt/rust-ramdisk/target \
+TMPDIR=/mnt/rust-ramdisk/tmp \
+MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache \
+RUSTUP_TOOLCHAIN=nightly \
+CLANGCC=clang CLANGCXX=clang++ \
+SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja \
+SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' \
+BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" \
+RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" \
+time mitts +nightly build --release -j 8 \
+  --config 'profile.release.codegen-units=32' \
+  --config 'profile.release.lto=false'
+⚡ Mitts Build build [release] · mitts 0.5.16 ──────────────────────────────────────────
+⠦ [release] Planning compilation...                                                                                                                                                                                              warning: unused variable: `next_msg_seq`
+  --> rs-dma-uml-collab-diagram/src/main.rs:22:9
+   |
+22 |     let next_msg_seq = Rc::new(RefCell::new(1));
+   |         ^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_next_msg_seq`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `proj4`
+   --> rs-dma-uml-collab-diagram/src/main.rs:209:9
+    |
+209 |     let proj4 = project.clone();
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proj4`
+
+warning: unused variable: `proj6`
+   --> rs-dma-uml-collab-diagram/src/main.rs:417:9
+    |
+417 |     let proj6 = project.clone();
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proj6`
+
+warning: unused variable: `sel6`
+   --> rs-dma-uml-collab-diagram/src/main.rs:419:9
+    |
+419 |     let sel6 = selected_obj_id.clone();
+    |         ^^^^ help: if this is intentional, prefix it with an underscore: `_sel6`
+
+warning: 4 warnings emitted
+
+[mitts::stats] compiled=516 cached=0 tainted=0 total=516 fast_lock=0
+┌─ 🔨 Compiled target [release]
+│  ├─ [compile] 516 units: 516 compiled
+│  └─ [compile] Compiled rs-dma-uml-collab-diagram@0.1.0::bin:rucd-editor
+│  toolchain: rustc 1.102.0-nightly (d25cb0721 2026-12-06) · nightly-riscv64gc-unknown-linux-gnu
+│  linker: clang (clang version 22.1.8 (Fedora 22.1.8-22.0.riscv64.fc45)) with wild (Wild 21d6feed2f9b37c2c402f63df1cb133ca8d3cfeb (compatible with GNU linkers))
+│  time: fast lock 0.00s · resolve and plan 3.66s · keys 0.07s · build 798.28s · rustc 4478.38s over 516 units (compile 4477.71s, link 0.67s in 1)
+└─ ✨ release profile completed in 802.13s (516 compiled)
+
+5674.54user 139.64system 13:22.24elapsed 724%CPU (0avgtext+0avgdata 1919028maxresident)k
+2024inputs+14184outputs (495major+13540457minor)pagefaults 0swaps
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ ls -lht *.txt
+-rw-r--r--. 1 fedora fedora 1.3K Dec  9 17:35 notesBuildWithRamDisk.txt
+-rw-r--r--. 1 fedora fedora 4.2K Nov 28 14:47 allCliCommands28Nov2026.txt
+-rw-r--r--. 1 fedora fedora  457 Nov 19 19:01 notesJcodeMcpServerAppStart.txt
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ emacs notesBuildWithRamDisk.txt
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ cat notesBuildWithRamDisk.txt
+### 1. Bring Up the Ramdisk
+
+sudo mkdir -p /mnt/rust-ramdisk
+sudo mount -t tmpfs -o size=32G,noatime tmpfs /mnt/rust-ramdisk
+sudo chown "$USER":"$USER" /mnt/rust-ramdisk
+mkdir -p /mnt/rust-ramdisk/{target,tmp,mitts-cache}
+
+### 2. Build the Project with --linker=mitts
+
+cd /home/fedora/milkv-titan-f45-vibe-jcode/rs-dma-workspace
+source ~/.cargo/env
+
+### mitts linker not there yet
+### CARGO_TARGET_DIR=/mnt/rust-ramdisk/target \
+### TMPDIR=/mnt/rust-ramdisk/tmp \
+### MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache \
+### RUSTUP_TOOLCHAIN=nightly \
+### CLANGCC=clang CLANGCXX=clang++ \
+### SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja \
+### SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' \
+### BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" \
+### RUSTFLAGS="-C opt-level=1 -Z threads=1" \
+### time mitts +nightly build --release --linker=mitts -j 8 \
+###   --config 'profile.release.codegen-units=32' \
+###   --config 'profile.release.lto=false'
+
+CARGO_TARGET_DIR=/mnt/rust-ramdisk/target \
+     TMPDIR=/mnt/rust-ramdisk/tmp \
+     MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache \
+     RUSTUP_TOOLCHAIN=nightly \
+     CLANGCC=clang \
+     CLANGCXX=clang++ \
+     SKIA_GN_COMMAND=/usr/bin/gn \
+     SKIA_NINJA_COMMAND=/usr/bin/ninja \
+     SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' \
+     BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" \
+     RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" \
+     time mitts +nightly build --release \
+     -j 8 \
+     --config 'profile.release.codegen-units=32' \
+     --config 'profile.release.lto=false'
+
+
+### 3. Save Your Binary
+rsync --archive --verbose /mnt/rust-ramdisk/target/release/rucd-editor ~/milkv-titan-f45-vibe-jcode/rs-dma-workspace/target/release/rucd-editor
+
+### 4. Bring Down the Ramdisk
+sudo umount /mnt/rust-ramdisk
+
+### DONE
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ ls -lt /mnt/rust-ramdisk/target/release/rucd-editor
+-rwxr-xr-x. 1 fedora fedora 38362240 Dec  9 18:06 /mnt/rust-ramdisk/target/release/rucd-editor
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ rsync --archive --verbose /mnt/rust-ramdisk/target/release/rucd-editor ~/milkv-titan-f45-vibe-jcode/rs-dma-workspace/target/release/rucd-editor
+sending incremental file list
+rucd-editor
+
+sent 38,371,710 bytes  received 35 bytes  76,743,490.00 bytes/sec
+total size is 38,362,240  speedup is 1.00
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ sudo umount /mnt/rust-ramdisk
+[sudo] password for fedora:
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ ./target/release/rucd-editor
+rust-side: Rust UML Collaboration Diagram Editor v0.2
+rust-side: Features: Selection | Editing | Associations | Directory Import
+
+thread 'main' (356078) panicked at rs-dma-uml-collab-diagram/src/main.rs:14:41:
+Failed to create window: Could not initialize backend.
+Error from Winit backend: Error initializing winit event loop: os error at /home/fedora/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/winit-0.30.13/src/platform_impl/linux/mod.rs:765: neither WAYLAND_DISPLAY nor WAYLAND_SOCKET nor DISPLAY is set.
+No backends configured.
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ cd ..
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode$ cd rs-dma-workspace/
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ ls
+AGENTS.md                    allCliCommands28Nov2026.txt~  Cargo.toml                 notesBuildWithRamDisk.txt~       rs-dma-lib                 slint-mcp-launch.log     target
+allCliCommands28Nov2026.txt  Cargo.lock                    notesBuildWithRamDisk.txt  notesJcodeMcpServerAppStart.txt  rs-dma-uml-collab-diagram  slint-mcp-stayalive.log
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ ls *~
+allCliCommands28Nov2026.txt~  notesBuildWithRamDisk.txt~
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ rm *~
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ ls *~
+ls: cannot access '*~': No such file or directory
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ ls -lht
+total 968K
+-rw-r--r--. 1 fedora fedora 2.2K Dec  9 18:09 notesBuildWithRamDisk.txt
+drwxr-xr-x. 1 fedora fedora  234 Dec  7 17:43 target
+-rw-r--r--. 1 fedora fedora 4.2K Nov 28 14:47 allCliCommands28Nov2026.txt
+-rw-r--r--. 1 fedora fedora 145K Nov 28 13:49 Cargo.lock
+drwxr-xr-x. 1 fedora fedora  206 Nov 28 13:46 rs-dma-uml-collab-diagram
+-rw-r--r--. 1 fedora fedora  889 Nov 28 12:17 slint-mcp-stayalive.log
+-rw-r--r--. 1 fedora fedora 792K Nov 28 12:17 slint-mcp-launch.log
+-rw-r--r--. 1 fedora fedora  457 Nov 19 19:01 notesJcodeMcpServerAppStart.txt
+-rw-r--r--. 1 fedora fedora 1.6K Nov 19 15:06 AGENTS.md
+drwxr-xr-x. 1 fedora fedora   34 Nov 19 11:33 rs-dma-lib
+-rw-r--r--. 1 fedora fedora  137 Nov 19 11:31 Cargo.toml
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$

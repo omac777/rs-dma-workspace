@@ -1,0 +1,54 @@
+    1  source ~/.cargo/env
+    2  cd rs-dma-workspace/
+    3  RUSTUP_TOOLCHAIN=nightly FORCE_SKIA_BUILD=1 GN=/usr/bin/gn NINJA=/usr/bin/ninja CLANGCC=clang CLANGCXX=clang++ SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'   --features slint/renderer-skia
+    4  ./target/release/rucd-editor 
+    5  cat .jcode/
+    6  ls -lht .jcode/
+    7  cat .jcode/mcp.json 
+    8  vi .jcode/mcp.json 
+    9  cat .jcode/mcp.json 
+   10  ls -lht
+   11  cat notesJcodeMcpServerAppStart.txt 
+   12  cd ..
+   13  cd rs-dma-workspace/
+   14  SLINT_EMIT_DEBUG_INFO=1 RUSTUP_TOOLCHAIN=nightly FORCE_SKIA_BUILD=1 GN=/usr/bin/gn NINJA=/usr/bin/ninja CLANGCC=clang CLANGCXX=clang++ SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time mitts +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'   --features slint/renderer-skia,slint/mcp
+   15  SLINT_EMIT_DEBUG_INFO=1 RUSTUP_TOOLCHAIN=nightly GN=/usr/bin/gn NINJA=/usr/bin/ninja CLANGCC=clang CLANGCXX=clang++ SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time cargo +nightly build --release -j 8   --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'   --features slint/renderer-skia,slint/mcp
+   16  ulimit -s unlimited
+   17  RUST_MIN_STACK=16777216 SLINT_EMIT_DEBUG_INFO=1 RUSTUP_TOOLCHAIN=nightly GN=/usr/bin/gn NINJA=/usr/bin/ninja CLANGCC=clang CLANGCXX=clang++ SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" time cargo +nightly build --release -j 8  --config 'profile.release.codegen-units=32'   --config 'profile.release.lto=false'   --features slint/renderer-skia,slint/mcp
+   18  history>allCliCommands28Nov2026.txt
+
+
+SLINT_MCP_PORT=8080 ./target/release/rucd-editor &
+jcode login --provider openai-compatible --api-base $OPENAI_API_BASE --api-key $OPENAI_API_KEY
+###when it asks for the model or llm use qwen3.8-flash
+###qwen3.8-flash
+jcode
+
+
+
+
+#####WITH MCP SERVER EMBEDDED FOR JCODE TO TALK TO IT
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$
+RUST_MIN_STACK=16777216 \
+SLINT_EMIT_DEBUG_INFO=1 \
+SLINT_BACKEND=headless-skia \
+RUSTUP_TOOLCHAIN=nightly \
+GN=/usr/bin/gn \
+NINJA=/usr/bin/ninja \
+CLANGCC=clang \
+CLANGCXX=clang++ \
+SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' \
+BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" \
+RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" \
+time cargo +nightly build --release \
+-j 8 \
+--config 'profile.release.codegen-units=32' \
+--config 'profile.release.lto=false' \
+--features slint/mcp
+
+###LAUNCH THE MCP ENABLED BINARY WITH THE MCP PORT AND SLINT BACKEND
+###WITHIN THE SAME CONTAINER BEFORE JCODE LAUNCH
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$
+SLINT_MCP_PORT=3000 \
+SLINT_BACKEND=skia-software \
+./target/release/rucd-editor &

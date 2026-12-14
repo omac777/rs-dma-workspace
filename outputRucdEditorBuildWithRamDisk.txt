@@ -1,0 +1,41 @@
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ sudo mkdir -p /mnt/rust-ramdisk
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ sudo mount -t tmpfs -o size=32G,noatime tmpfs /mnt/rust-ramdisk
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ sudo chown "$USER":"$USER" /mnt/rust-ramdisk
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ mkdir -p /mnt/rust-ramdisk/{target,tmp,mitts-cache}
+
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ cd /home/fedora/milkv-titan-f45-vibe-jcode/rs-dma-workspace
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ source ~/.cargo/env
+
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ mitts --version
+mitts 0.5.16 (a690e28bdfd1be06a101e9b2a408f56f2d4260ec)
+
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ CARGO_TARGET_DIR=/mnt/rust-ramdisk/target \
+TMPDIR=/mnt/rust-ramdisk/tmp \
+MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache \
+RUSTUP_TOOLCHAIN=nightly \
+CLANGCC=clang CLANGCXX=clang++ \
+SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja \
+SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' \
+BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" \
+RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" \
+time mitts +nightly build --release -j 8 \
+  --config 'profile.release.codegen-units=32' \
+  --config 'profile.release.lto=false'
+⚡ Mitts Build build [release] · mitts 0.5.16 ──────────────────────────────────────────
+⠦ [release] Planning compilation...
+
+[mitts::stats] compiled=516 cached=0 tainted=0 total=516 fast_lock=0
+┌─ 🔨 Compiled target [release]
+│  ├─ [compile] 516 units: 516 compiled
+│  └─ [compile] Compiled rs-dma-uml-collab-diagram@0.1.0::bin:rucd-editor
+│  toolchain: rustc 1.102.0-nightly (d25cb0721 2026-12-06) · nightly-riscv64gc-unknown-linux-gnu
+│  linker: clang (clang version 22.1.8 (Fedora 22.1.8-22.0.riscv64.fc45)) with wild (Wild 21d6feed2f9b37c2c402f63df1cb133ca8d3cfeb (compatible with GNU linkers))
+│  time: fast lock 0.00s · resolve and plan 3.66s · keys 0.07s · build 798.28s · rustc 4478.38s over 516 units (compile 4477.71s, link 0.67s in 1)
+└─ ✨ release profile completed in 802.13s (516 compiled)
+
+5674.54user 139.64system 13:22.24elapsed 724%CPU (0avgtext+0avgdata 1919028maxresident)k
+2024inputs+14184outputs (495major+13540457minor)pagefaults 0swaps
+
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ rsync --archive --verbose /mnt/rust-ramdisk/target/release/rucd-editor ~/milkv-titan-f45-vibe-jcode/rs-dma-workspace/target/release/rucd-editor
+
+fedora@buildhw-riscv-49:~/milkv-titan-f45-vibe-jcode/rs-dma-workspace$ sudo umount /mnt/rust-ramdisk

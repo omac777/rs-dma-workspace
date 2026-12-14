@@ -1,0 +1,59 @@
+### 1. Bring Up the Ramdisk
+
+sudo mkdir -p /mnt/rust-ramdisk
+sudo mount -t tmpfs -o size=32G,noatime tmpfs /mnt/rust-ramdisk
+sudo chown "$USER":"$USER" /mnt/rust-ramdisk
+mkdir -p /mnt/rust-ramdisk/{target,tmp,mitts-cache}
+
+### NOTE ON THE MITTS CACHE (build skia once, preserve forever)
+### Do NOT set MITTS_CACHE_DIR to a path on the ramdisk: tmpfs is wiped on
+### every reboot, so the cache (and the expensive skia C++ build inside it)
+### would be lost and rebuilt from scratch each time. Instead, leave
+### MITTS_CACHE_DIR unset so mitts uses its DEFAULT persistent cache at
+### ~/.cache/mitts (on the durable overlay, survives reboots). Only put
+### CARGO_TARGET_DIR and TMPDIR on the ramdisk - those are throwaway build
+### outputs. The compiled skia (libskia.a, ~35MB) and all dependency artifacts
+### are then restored from ~/.cache/mitts instead of recompiling.
+
+### 2. Build the Project with --linker=mitts
+
+cd /home/fedora/milkv-titan-f45-vibe-jcode/rs-dma-workspace
+source ~/.cargo/env
+
+### mitts linker not there yet
+### CARGO_TARGET_DIR=/mnt/rust-ramdisk/target \
+### TMPDIR=/mnt/rust-ramdisk/tmp \
+### MITTS_CACHE_DIR=/mnt/rust-ramdisk/mitts-cache \
+### RUSTUP_TOOLCHAIN=nightly \
+### CLANGCC=clang CLANGCXX=clang++ \
+### SKIA_GN_COMMAND=/usr/bin/gn SKIA_NINJA_COMMAND=/usr/bin/ninja \
+### SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' \
+### BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" \
+### RUSTFLAGS="-C opt-level=1 -Z threads=1" \
+### time mitts +nightly build --release --linker=mitts -j 8 \
+###   --config 'profile.release.codegen-units=32' \
+###   --config 'profile.release.lto=false'
+
+CARGO_TARGET_DIR=/mnt/rust-ramdisk/target \
+     TMPDIR=/mnt/rust-ramdisk/tmp \
+     RUSTUP_TOOLCHAIN=nightly \
+     CLANGCC=clang \
+     CLANGCXX=clang++ \
+     SKIA_GN_COMMAND=/usr/bin/gn \
+     SKIA_NINJA_COMMAND=/usr/bin/ninja \
+     SKIA_GN_ARGS='extra_cflags_cc=["-I/usr/include/c++/16","-I/usr/include/c++/16/riscv64-redhat-linux","--target=riscv64-redhat-linux"]' \
+     BINDGEN_EXTRA_CLANG_ARGS="-std=c++20 -Wno-invalid-constexpr -I/usr/include/c++/16 -I/usr/include/c++/16/riscv64-redhat-linux" \
+     RUSTFLAGS="-C opt-level=1 -Z threads=1 -C linker=clang -C link-arg=-fuse-ld=wild" \
+     time mitts +nightly build --release \
+     -j 8 \
+     --config 'profile.release.codegen-units=32' \
+     --config 'profile.release.lto=false'
+
+
+### 3. Save Your Binary
+rsync --archive --verbose /mnt/rust-ramdisk/target/release/rucd-editor ~/milkv-titan-f45-vibe-jcode/rs-dma-workspace/target/release/rucd-editor
+
+### 4. Bring Down the Ramdisk
+sudo umount /mnt/rust-ramdisk
+
+### DONE

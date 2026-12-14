@@ -1,0 +1,10 @@
+    1  source ~/.cargo/env
+    2  cd ~/thinkcenter-vibe-jcode/rs-dma-workspace
+    3  cargo +nightly build -p rs-dma-uml-collab-diagram --features slint/mcp
+    4  cd ~/thinkcenter-vibe-jcode/rs-dma-workspace
+    5  SLINT_EMIT_DEBUG_INFO=1 SLINT_MCP_PORT=8080 cargo +nightly run -p rs-dma-uml-collab-diagram --features slint/mcp
+    6  history|more
+    7  history>notesJcodeMcpServerAppStart.txt
+
+jcode --resume session_fish_1795115708435_019c1b6e9a370a2e
+
