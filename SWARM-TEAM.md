@@ -270,6 +270,9 @@ so every path I create is marked and never left at the top of the home directory
 - Directories: `-sam` appended, for example `ffmpeg-build-sam`, `slint-mitts-test-sam`.
 - Placement: inside this workspace root or `$JCODE_SCRATCH_DIR` (`~/.jcode/scratch`),
   never loose in `/home/fedora`.
+- `~/.jcode/scratch` is mine to use freely, and the user cleared it as such. Items
+  there need no marker: the directory already says whose they are. Use it for throwaway
+  probes, clones, screenshots, and build logs instead of `/tmp`.
 - Hidden paths an app or installer creates itself (`.texlive2026`, `.cargo`, `.rustup`)
   are not mine and are never renamed or moved.
 - `~/slint`, `~/mitts`, `~/jcode`, and `~/wild` are the real tool trees: leave them
